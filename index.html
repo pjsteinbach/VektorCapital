@@ -1,0 +1,2988 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Comando de Inversiones — Perfil Moderado (1-5 años)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- TradingView Widget Script -->
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            terminal: {
+              bg: '#090d16',
+              panel: '#111827',
+              card: '#161f32',
+              border: '#243049',
+              hover: '#1e293b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #243049; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .tab-active {
+      background: linear-gradient(90deg, rgba(16,185,129,0.16) 0%, rgba(16,185,129,0.03) 100%);
+      border-left: 3px solid #10b981;
+      color: #34d399;
+    }
+    @media (max-width: 1023px) {
+      .tab-active {
+        border-left: none;
+        border-bottom: 2px solid #10b981;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast / Message Box (sin alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 border border-emerald-500/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="toast-msg">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- Sidebar / Top Navigation -->
+  <aside class="w-full lg:w-72 bg-terminal-panel border-b lg:border-b-0 lg:border-r border-terminal-border flex-shrink-0 flex flex-col justify-between z-30">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-4 lg:p-6 border-b border-terminal-border flex items-center justify-between lg:block">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-slate-100 text-base leading-tight">Centro de Comando</h1>
+            <p class="text-xs text-emerald-400 font-mono">Moderado · 1–5 Años</p>
+          </div>
+        </div>
+        <span class="lg:mt-3 inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ref: USD / CCL
+        </span>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex lg:flex-col overflow-x-auto lg:overflow-visible p-2 lg:p-3 gap-1" id="nav-tabs">
+        <button onclick="switchTab('cartera')" data-tab="cartera" class="nav-btn tab-active flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-left">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
+          <span>1. Cartera & Rebalanceo</span>
+        </button>
+        <button onclick="switchTab('grafico')" data-tab="grafico" class="nav-btn text-slate-400 hover:text-slate-100 hover:bg-terminal-hover flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-left">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>
+          <span>2. Gráfico TradingView</span>
+        </button>
+        <button onclick="switchTab('criterios')" data-tab="criterios" class="nav-btn text-slate-400 hover:text-slate-100 hover:bg-terminal-hover flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-left">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
+          <span>3. Criterios, IA & Watchlist</span>
+        </button>
+        <button onclick="switchTab('riesgo')" data-tab="riesgo" class="nav-btn text-slate-400 hover:text-slate-100 hover:bg-terminal-hover flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-left">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z"/></svg>
+          <span>4. Riesgo 1R & Bitácora CSV</span>
+        </button>
+        <button onclick="switchTab('hub')" data-tab="hub" class="nav-btn text-slate-400 hover:text-slate-100 hover:bg-terminal-hover flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium whitespace-nowrap transition-all text-left">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+          <span>5. Hub Brokers & Media</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer: Reglas de Oro -->
+    <div class="hidden lg:block p-4 m-3 rounded-xl bg-slate-900/80 border border-terminal-border text-xs space-y-2">
+      <div class="font-semibold text-amber-400 flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg>
+        <span>Recordatorios Clave</span>
+      </div>
+      <ul class="text-slate-400 space-y-1.5 leading-relaxed">
+        <li>• Analizar siempre gráficos en <strong class="text-slate-200">USD</strong>.</li>
+        <li>• Ejecutar en BYMA con <strong class="text-slate-200">órdenes límite</strong>.</li>
+        <li>• Max Drawdown cartera: <strong class="text-rose-400">-12% a -15%</strong>.</li>
+        <li>• Rutina semanal: <strong class="text-emerald-400">~45 min</strong>.</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 p-4 md:p-6 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: CRITERIOS, AUDITORÍA IA DIRECTA Y WATCHLIST DINÁMICA       -->
+    <!-- ===================================================================== -->
+    <section id="sec-criterios" class="tab-section hidden space-y-6">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-terminal-border pb-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Criterios, Auditoría IA & Watchlist Dinámica</h2>
+          <p class="text-sm text-slate-400 mt-1">Ejecutá análisis fundamentales y barridos macro con Gemini (o modo híbrido) y gestioná tu watchlist persistente.</p>
+        </div>
+        <button onclick="toggleApiPanel()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 self-start md:self-auto transition">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="api-status-label">Configurar API Gemini (Opcional)</span>
+        </button>
+      </header>
+
+      <!-- Panel Colapsable de Configuración API Key de Google Gemini -->
+      <div id="gemini-api-panel" class="hidden bg-slate-900/95 border border-blue-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Conexión Directa con Google Gemini API</h3>
+            <p class="text-xs text-slate-400">Tu clave se almacena exclusivamente en <code class="text-blue-300">localStorage</code> de este navegador. Si no cargás clave, los botones operan en modo híbrido (copiar + abrir chat).</p>
+          </div>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-400 hover:text-blue-300 underline whitespace-nowrap">
+            Obtener API Key en Google AI Studio ↗
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+          <div class="sm:col-span-6">
+            <label class="block text-slate-400 mb-1">Gemini API Key</label>
+            <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-slate-400 mb-1">Modelo</label>
+            <select id="gemini-model" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-blue-500 focus:outline-none">
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Recomendado)</option>
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Profundo)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3 flex items-end gap-2">
+            <button onclick="saveGeminiConfig()" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+              Guardar
+            </button>
+            <button onclick="clearGeminiConfig()" class="py-2 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-semibold transition" title="Borrar API Key">
+              Borrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Módulos IA en 2 columnas: Auditoría de Activo + Barrido de Noticias Macro -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Módulo 1: Auditoría Fundamental Directa con IA -->
+        <div class="lg:col-span-7 bg-terminal-card border border-emerald-500/30 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                1. Auditoría Fundamental de Activo con IA
+              </h3>
+              <p class="text-xs text-slate-400">Genera las 5 secciones del Plan Maestro y permite volcar el resultado directo a tu Watchlist.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Ticker / Activo</label>
+              <input id="prompt-ticker" type="text" value="MSFT" oninput="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono uppercase focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tipo de Activo</label>
+              <select id="prompt-type" onchange="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                <option value="CEDEAR / Acción EE. UU.">CEDEAR / Acción EE. UU.</option>
+                <option value="Acción Argentina (BYMA)">Acción Argentina (BYMA)</option>
+                <option value="ETF">ETF</option>
+                <option value="Obligación Negociable">Obligación Negociable</option>
+                <option value="Cripto">Cripto</option>
+                <option value="Par Forex">Par Forex</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Rol Previsto en Cartera</label>
+              <select id="prompt-role" onchange="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                <option value="Core crecimiento">Core crecimiento</option>
+                <option value="Defensivo / Cobertura">Defensivo / Cobertura</option>
+                <option value="Renta fija / Flujo USD">Renta fija / Flujo USD</option>
+                <option value="Renta Variable Local">Renta Variable Local</option>
+                <option value="Satélite especulativo">Satélite especulativo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="text-xs">
+            <label class="block text-slate-400 mb-1">Contexto o Foco Específico (Opcional)</label>
+            <input id="prompt-context" type="text" placeholder="Ej: Evaluar si está cara tras último balance o impacto de tasas Fed..." oninput="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-run-audit" onclick="runFundamentalAudit()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              <span>Ejecutar Auditoría Fundamental con IA</span>
+            </button>
+            <button onclick="copyGeneratedPrompt()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition">
+              Copiar Prompt
+            </button>
+            <button onclick="togglePromptPreview()" class="px-3 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs underline">
+              Ver/Ocultar Plantilla
+            </button>
+          </div>
+
+          <textarea id="prompt-output" rows="6" readonly class="hidden w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-300 leading-relaxed focus:outline-none"></textarea>
+
+          <!-- Resultado Renderizado de Auditoría IA -->
+          <div id="audit-result-box" class="hidden bg-slate-950 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Informe Fundamental Generado</span>
+                <span id="audit-parsed-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200"></span>
+              </div>
+              <button onclick="saveAuditToWatchlist()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                + Guardar en mi Watchlist
+              </button>
+            </div>
+            <div id="audit-result-content" class="text-xs text-slate-200 space-y-2.5 leading-relaxed max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Módulo 2: Barrido General de Noticias & Radar Macro -->
+        <div class="lg:col-span-5 bg-terminal-card border border-blue-500/30 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                2. Barrido de Noticias & Radar Macro
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Filtra ruido mediático y resume catalizadores reales con impacto en tus 6 bloques de cartera.</p>
+            </div>
+
+            <div class="text-xs">
+              <label class="block text-slate-400 mb-1">Enfoque del Barrido</label>
+              <select id="news-sweep-focus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                <option value="General Multi-Activo (EE.UU., Argentina, Cripto y Forex)">General Multi-Activo (Todos los bloques)</option>
+                <option value="Mercado Argentino (Dólar CCL/MEP, BCRA, Inflación, Acciones BYMA y ONs)">Mercado Argentino, Dólar y ONs</option>
+                <option value="Wall Street y Macro Global (Tasas Fed, Inflación EE.UU., S&P 500 y Commodities)">EE. UU., Tasas Fed y Commodities</option>
+                <option value="Cripto (BTC/ETH, ETFs, Liquidez) y Divisas Principales (EUR/USD, USD/JPY)">Cripto & Forex Táctico</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-run-sweep" onclick="runNewsSweep()" class="flex-1 py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z"/></svg>
+                <span>Ejecutar Barrido de Novedades</span>
+              </button>
+              <button onclick="openPortalRadar()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition" title="Abre Investing Calendario + Noticias + TradingView Ideas">
+                Abrir Portales ↗
+              </button>
+            </div>
+
+            <!-- Resultado Barrido de Noticias -->
+            <div id="sweep-result-box" class="hidden bg-slate-950 border border-blue-500/30 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-blue-300 font-semibold border-b border-slate-800 pb-1.5">
+                <span>Síntesis Ejecutiva de Mercado</span>
+                <span id="sweep-timestamp" class="font-mono text-slate-400"></span>
+              </div>
+              <div id="sweep-result-content" class="text-xs text-slate-200 space-y-2 leading-relaxed max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Tip de rutina dominical:</strong> Ejecutá el barrido general en 2 minutos para detectar eventos binarios (Fed, IPC, balances) antes de programar órdenes límite de la semana.
+          </div>
+        </div>
+      </div>
+
+      <!-- Módulo 3: Watchlist Auditada 100% Editable y Persistente -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-base font-bold text-white">Watchlist Auditada (Editable y Persistente)</h3>
+              <span id="watchlist-alert-counter" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Corte mínimo: <strong class="text-emerald-400 font-mono">≥ 7.5/10</strong>. Se alerta automáticamente cuando una auditoría supera los 30 o 90 días sin revisión.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="wl-filter-verdict" onchange="renderWatchlistTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 focus:outline-none">
+              <option value="ALL">Todos los veredictos</option>
+              <option value="APROBADO">Solo Aprobados</option>
+              <option value="EN OBSERVACIÓN">En Observación</option>
+              <option value="DESCARTADO">Descartados</option>
+            </select>
+            <button onclick="openWatchlistModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+              + Nuevo Activo
+            </button>
+            <button onclick="exportWatchlistJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+              Backup JSON
+            </button>
+            <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">
+              <span>Restaurar JSON</span>
+              <input type="file" accept=".json" onchange="importWatchlistJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Formulario Inline para Agregar / Editar Activo de Watchlist -->
+        <div id="watchlist-editor-box" class="hidden bg-slate-900/95 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 id="wl-editor-title" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Agregar Activo a Watchlist</h4>
+            <button onclick="closeWatchlistModal()" class="text-xs text-slate-400 hover:text-white">Cerrar ✕</button>
+          </div>
+          <form onsubmit="saveWatchlistItem(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
+            <input type="hidden" id="wl-edit-index" value="-1" />
+            <div>
+              <label class="block text-slate-400 mb-1">Ticker</label>
+              <input id="wl-ticker" type="text" required placeholder="AAPL" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tipo</label>
+              <input id="wl-type" type="text" required placeholder="CEDEAR / ETF" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Rol en Cartera</label>
+              <input id="wl-role" type="text" required placeholder="Core Crecimiento" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Puntaje IA</label>
+              <input id="wl-score" type="number" step="0.1" min="0" max="10" required placeholder="8.2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Veredicto</label>
+              <select id="wl-verdict" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                <option value="APROBADO">APROBADO</option>
+                <option value="EN OBSERVACIÓN">EN OBSERVACIÓN</option>
+                <option value="DESCARTADO">DESCARTADO</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Fecha Auditoría</label>
+              <input id="wl-date" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-white" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-slate-400 mb-1">Tesis / Criterio Clave</label>
+              <input id="wl-notes" type="text" required placeholder="Ej: FCF sólido, esperar pullback a EMA50" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div class="col-span-2 sm:col-span-4 lg:col-span-8 flex justify-end gap-2 pt-1">
+              <button type="button" onclick="closeWatchlistModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Cancelar</button>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Guardar en Watchlist</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-terminal-border">
+                <th class="py-2.5 pr-3">Activo</th>
+                <th class="py-2.5 px-2">Tipo</th>
+                <th class="py-2.5 px-2">Rol en Cartera</th>
+                <th class="py-2.5 px-2 text-center">Score IA</th>
+                <th class="py-2.5 px-2">Veredicto</th>
+                <th class="py-2.5 px-2">Vigencia Auditoría</th>
+                <th class="py-2.5 px-2">Criterio / Notas</th>
+                <th class="py-2.5 pl-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="watchlist-tbody" class="divide-y divide-terminal-border/60 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Criterios de Selección y Descarte por Bloque -->
+      <div class="space-y-3 pt-2">
+        <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Reglas de Selección y Descarte por Bloque</h3>
+        <div class="flex flex-wrap gap-2" id="criteria-block-tabs"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="criteria-cards-container"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: GRÁFICO INTERACTIVO DE TRADINGVIEW                         -->
+    <!-- ===================================================================== -->
+    <section id="sec-grafico" class="tab-section hidden space-y-5">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-terminal-border pb-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Terminal Gráfico en USD (TradingView)</h2>
+          <p class="text-sm text-slate-400 mt-1">Evaluá siempre estructura semanal (<code class="text-emerald-400">1W</code>) y gatillos diarios (<code class="text-emerald-400">1D</code>) en moneda dura.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="tv-custom-symbol" type="text" placeholder="Ej: NASDAQ:NVDA o BCBA:YPFD" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white w-48 focus:border-emerald-500 focus:outline-none" />
+          <button onclick="loadCustomSymbol()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+            Cargar Ticker
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner operativo -->
+      <div class="bg-blue-950/40 border border-blue-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-200">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
+          <span><strong>Regla de ejecución local:</strong> Confirmá el patrón técnico en el gráfico en USD de referencia y luego ejecutá el CEDEAR en BYMA usando siempre <strong>órdenes límite</strong>.</span>
+        </div>
+        <span id="tv-current-label" class="font-mono text-emerald-400 font-semibold whitespace-nowrap">Activo: AMEX:SPY</span>
+      </div>
+
+      <!-- Quick Symbol Buttons -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-1.5" id="tv-symbol-buttons"></div>
+      </div>
+
+      <!-- TradingView Container -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl overflow-hidden shadow-2xl">
+        <div id="tv_chart_container" class="w-full h-[540px]"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: CRITERIOS DE SELECCIÓN / DESCARTE Y GENERADOR PROMPT IA    -->
+    <!-- ===================================================================== -->
+    <section id="sec-criterios" class="tab-section hidden space-y-6">
+      <header class="border-b border-terminal-border pb-4">
+        <h2 class="text-xl md:text-2xl font-bold text-white">Criterios de Selección, No Selección y Auditoría IA</h2>
+        <p class="text-sm text-slate-400 mt-1">Filtro fundamental previo a cualquier análisis técnico. Si un activo no pasa este filtro, no se opera.</p>
+      </header>
+
+      <!-- Block Filter Pills -->
+      <div class="flex flex-wrap gap-2" id="criteria-block-tabs"></div>
+
+      <!-- Selection vs Non-Selection Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="criteria-cards-container"></div>
+
+      <!-- Watchlist Auditada Table -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Base Inicial de Watchlist Auditada</h3>
+          <span class="text-xs text-slate-400">Corte mínimo de aprobación: <strong class="text-emerald-400 font-mono">≥ 7.5/10</strong></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-terminal-border">
+                <th class="py-2.5 pr-3">Activo</th>
+                <th class="py-2.5 px-3">Tipo</th>
+                <th class="py-2.5 px-3">Rol en Cartera</th>
+                <th class="py-2.5 px-3">Puntaje IA</th>
+                <th class="py-2.5 px-3">Veredicto</th>
+                <th class="py-2.5 pl-3">Criterio Clave</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-terminal-border/60 text-slate-200">
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-white">SPY</td>
+                <td class="py-2.5 px-3">ETF (CEDEAR)</td>
+                <td class="py-2.5 px-3">Core Crecimiento</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">8.9 / 10</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">APROBADO</span></td>
+                <td class="py-2.5 pl-3 text-slate-400">Ancla principal diversificada (S&amp;P 500); acumular en retrocesos.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-white">MSFT</td>
+                <td class="py-2.5 px-3">Acción (CEDEAR)</td>
+                <td class="py-2.5 px-3">Core Crecimiento</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">8.4 / 10</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">APROBADO</span></td>
+                <td class="py-2.5 pl-3 text-slate-400">Líder nube/IA; vigilar retorno de CapEx y fechas de balance.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-white">BTC</td>
+                <td class="py-2.5 px-3">Cripto</td>
+                <td class="py-2.5 px-3">Satélite Especulativo</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">7.6 / 10</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">APROBADO</span></td>
+                <td class="py-2.5 pl-3 text-slate-400">Operar estrictamente dentro del límite del 3%–5% con stop.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-mono font-bold text-white">ETH</td>
+                <td class="py-2.5 px-3">Cripto</td>
+                <td class="py-2.5 px-3">Satélite Especulativo</td>
+                <td class="py-2.5 px-3 font-mono font-bold text-amber-400">7.0 / 10</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">EN OBSERVACIÓN</span></td>
+                <td class="py-2.5 pl-3 text-slate-400">Mayor volatilidad; exigir confirmación técnica clara antes de sumar.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Generador y Copiador de Prompt de Auditoría IA -->
+      <div class="bg-terminal-card border border-emerald-500/30 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Generador de Prompt de Auditoría Fundamental IA
+            </h3>
+            <p class="text-xs text-slate-400">Completá los 3 campos y copiá el prompt estructurado de 5 secciones listo para auditar cualquier activo.</p>
+          </div>
+          <button onclick="copyGeneratedPrompt()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-emerald-600/20 self-start md:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+            <span>Copiar Prompt al Portapapeles</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Ticker / Activo</label>
+            <input id="prompt-ticker" type="text" value="KO (Coca-Cola)" oninput="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Tipo de Activo</label>
+            <select id="prompt-type" onchange="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+              <option value="CEDEAR / Acción">CEDEAR / Acción</option>
+              <option value="ETF">ETF</option>
+              <option value="Cripto">Cripto</option>
+              <option value="Acción Argentina">Acción Argentina</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Rol Previsto en Cartera</label>
+            <select id="prompt-role" onchange="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+              <option value="Core crecimiento">Core crecimiento</option>
+              <option value="Defensivo / Cobertura">Defensivo / Cobertura</option>
+              <option value="Renta Variable Local">Renta Variable Local</option>
+              <option value="Satélite especulativo">Satélite especulativo</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="prompt-output" rows="10" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 font-mono text-xs text-slate-300 leading-relaxed focus:outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: CHECKLIST PRE-OPERACIÓN, RIESGO 1R Y BITÁCORA CSV          -->
+    <!-- ===================================================================== -->
+    <section id="sec-riesgo" class="tab-section hidden space-y-6">
+      <header class="border-b border-terminal-border pb-4">
+        <h2 class="text-xl md:text-2xl font-bold text-white">Checklist Pre-Trade, Calculadora 1R y Bitácora</h2>
+        <p class="text-sm text-slate-400 mt-1">Control de tamaño de posición, gestión de parciales/trailing stop semanal y exportación directa a CSV.</p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Pre-Trade Checklist -->
+        <div class="lg:col-span-5 bg-terminal-card border border-terminal-border rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Checklist Pre-Operación</h3>
+              <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-white underline">Limpiar</button>
+            </div>
+            <div class="space-y-2.5 text-xs" id="pretrade-checklist">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Filtro Fundamental IA ≥ 7.5/10</strong> y sin presentación de balance en los próximos 10 días.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Gráfico en USD:</strong> Tendencia alcista/acumulación en <code class="text-emerald-400">1W</code> y gatillo técnico claro en <code class="text-emerald-400">1D/4H</code>.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Límites de Cartera:</strong> Activo ≤ 8%–10% del total y bloque dentro de su banda operativa (±5%).</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Solo Forex:</strong> Sin pares correlacionados abiertos en igual sentido y sin noticias macro en 30–60 min.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Ejecución:</strong> Stop Loss técnico definido antes de entrar y <strong>orden límite</strong> cargada en BYMA.</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="checklist-banner" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-center text-slate-400">
+            Completá los 5 puntos antes de enviar la orden al bróker (0/5).
+          </div>
+        </div>
+
+        <!-- 1R Position Sizing Calculator -->
+        <div class="lg:col-span-7 bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Calculadora de Tamaño de Posición (1R)</h3>
+              <p class="text-xs text-slate-400">Dimensioná los nominales exactos según tu riesgo máximo permitido en USD.</p>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+              Riesgo Sugerido: 0.5% – 1.0%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Capital Base (USD)</label>
+              <input id="r-capital" type="number" value="10000" min="10" step="100" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Riesgo Máx (%)</label>
+              <input id="r-risk-pct" type="number" value="0.75" min="0.01" max="5" step="0.05" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Entrada (USD)</label>
+              <input id="r-entry" type="number" value="420" min="0.0001" step="0.5" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Stop Inicial (USD)</label>
+              <input id="r-stop" type="number" value="395" min="0.0001" step="0.5" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Calculated Outputs -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Riesgo Total (1R en USD)</span>
+              <span id="out-risk-usd" class="text-base font-bold font-mono text-rose-400">$75.00</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Distancia Unitaria 1R</span>
+              <span id="out-unit-1r" class="text-base font-bold font-mono text-slate-200">$25.00 (5.95%)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 col-span-2 sm:col-span-1">
+              <span class="block text-[11px] text-emerald-300">Cantidad a Comprar</span>
+              <span id="out-qty" class="text-base font-bold font-mono text-emerald-400">3.000 unid.</span>
+            </div>
+          </div>
+
+          <!-- Target Levels -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <span class="text-slate-400 block">1. Break-Even (+1R):</span>
+              <strong id="out-be" class="font-mono text-blue-400 text-sm">$445.00</strong>
+              <span class="block text-[11px] text-slate-500">Subir stop a entrada</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">2. Parcial 25–30% (+2R):</span>
+              <strong id="out-tp1" class="font-mono text-emerald-400 text-sm">$470.00</strong>
+              <span class="block text-[11px] text-slate-500">Asegurar caja en FCI</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">3. Extensión (+2.5R):</span>
+              <strong id="out-tp2" class="font-mono text-amber-400 text-sm">$482.50</strong>
+              <span class="block text-[11px] text-slate-500">Resto sigue Trailing 1W</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bitácora Rápida + Exportación CSV -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Bitácora de Operaciones (Guardado Local + Exportación CSV)</h3>
+            <p class="text-xs text-slate-400">Consolidá tus operaciones por <code class="text-emerald-400">ID_Trade</code> y descargá la planilla compatible con Excel / Google Sheets.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportJournalCSV()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              <span>Descargar CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form to add trade -->
+        <form onsubmit="addTradeRow(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+          <div>
+            <label class="block text-slate-400 mb-1">ID Trade</label>
+            <input id="tr-id" type="text" required placeholder="T-001" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Activo</label>
+            <input id="tr-asset" type="text" required placeholder="MSFT" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white uppercase" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Bloque</label>
+            <select id="tr-block" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+              <option value="RV Internacional">RV Internacional</option>
+              <option value="RF USD / Defensivo">RF USD / Defensivo</option>
+              <option value="Acciones AR">Acciones AR</option>
+              <option value="Satélite Cripto">Satélite Cripto</option>
+              <option value="Satélite Forex">Satélite Forex</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Score IA</label>
+            <input id="tr-score" type="number" step="0.1" min="1" max="10" value="8.4" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Setup</label>
+            <select id="tr-setup" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+              <option value="Pullback EMA50">Pullback EMA50</option>
+              <option value="Sobreventa 1W">Sobreventa 1W</option>
+              <option value="Breakout & Retest">Breakout &amp; Retest</option>
+              <option value="Fundamental / ON">Fundamental / ON</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Nominales</label>
+            <input id="tr-qty" type="number" step="any" required placeholder="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Entrada USD</label>
+            <input id="tr-entry" type="number" step="any" required placeholder="420.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Stop Inicial USD</label>
+            <input id="tr-stop" type="number" step="any" required placeholder="395.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Parcial 1 USD</label>
+            <input id="tr-p1" type="number" step="any" placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Trailing 1W USD</label>
+            <input id="tr-trail" type="number" step="any" placeholder="410.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Estado</label>
+            <select id="tr-status" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+              <option value="ABIERTA">ABIERTA</option>
+              <option value="PARCIAL TOMADO">PARCIAL TOMADO</option>
+              <option value="CERRADA">CERRADA</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1 lg:col-span-5 flex items-end">
+            <button type="submit" class="w-full py-1.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+              + Registrar en Bitácora
+            </button>
+          </div>
+        </form>
+
+        <!-- Trades Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-terminal-border">
+                <th class="py-2 pr-2">ID</th>
+                <th class="py-2 px-2">Fecha</th>
+                <th class="py-2 px-2">Activo</th>
+                <th class="py-2 px-2">Bloque</th>
+                <th class="py-2 px-2">IA</th>
+                <th class="py-2 px-2">Setup</th>
+                <th class="py-2 px-2 text-right">Cant.</th>
+                <th class="py-2 px-2 text-right">Entrada</th>
+                <th class="py-2 px-2 text-right">Stop 1R</th>
+                <th class="py-2 px-2 text-right">Riesgo USD</th>
+                <th class="py-2 px-2 text-right">Trailing 1W</th>
+                <th class="py-2 px-2">Estado</th>
+                <th class="py-2 pl-2 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="journal-tbody" class="divide-y divide-terminal-border/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: HUB DE BROKERS, NOTICIAS, MULTIMEDIA Y REDES               -->
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 1: CARTERA & REBALANCEO                                      -->
+    <!-- ===================================================================== -->
+    <section id="sec-cartera" class="tab-section space-y-6">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-terminal-border pb-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Arquitectura de Cartera y Rebalanceo</h2>
+          <p class="text-sm text-slate-400 mt-1">Distribución objetivo (100%) con bandas de ±5%, simulador de aportes y separación de arbitraje/ahorro.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button onclick="resetPortfolioDefaults()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition">
+            Restaurar Ejemplo
+          </button>
+          <button onclick="loadIdealAllocation()" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-medium transition">
+            Aplicar Pesos Ideales
+          </button>
+        </div>
+      </header>
+
+      <!-- Top KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Capital Actual en Cartera</span>
+          <div id="kpi-current-total" class="text-xl font-bold font-mono text-white mt-1">$10,000</div>
+          <span class="text-[11px] text-slate-500">Suma de los 6 bloques</span>
+        </div>
+        <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Aporte / Excedente a Asignar</span>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-emerald-400 font-mono font-bold">$</span>
+            <input id="new-deposit-input" type="number" value="500" min="0" step="50" oninput="recalculatePortfolio()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-base font-bold font-mono text-emerald-400 focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <span class="text-[11px] text-slate-500">Dirigido a bloques rezagados</span>
+        </div>
+        <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Total Proyectado Post-Aporte</span>
+          <div id="kpi-projected-total" class="text-xl font-bold font-mono text-blue-400 mt-1">$10,500</div>
+          <span class="text-[11px] text-slate-500">Base para cálculo de bandas</span>
+        </div>
+        <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4">
+          <span class="text-xs text-slate-400">Banda de Tolerancia</span>
+          <div class="text-xl font-bold font-mono text-amber-400 mt-1">± 5.0%</div>
+          <span id="rebalance-advice" class="text-[11px] text-slate-400">Prioridad: rebalanceo por flujo</span>
+        </div>
+      </div>
+
+      <!-- Donut Chart + Rebalance Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SVG Donut Card -->
+        <div class="lg:col-span-5 bg-terminal-card border border-terminal-border rounded-2xl p-5 flex flex-col items-center justify-between">
+          <div class="w-full flex items-center justify-between mb-2">
+            <h3 class="text-sm font-semibold text-slate-200">Distribución Objetivo (100%)</h3>
+            <span class="text-xs font-mono text-slate-400">6 Bloques</span>
+          </div>
+
+          <div class="relative w-60 h-60 my-2 flex items-center justify-center">
+            <svg id="portfolio-donut" viewBox="0 0 240 240" class="w-full h-full -rotate-90"></svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400">Total Base</span>
+              <span id="donut-total-usd" class="text-lg font-bold font-mono text-white">$10,500</span>
+              <span id="donut-status-badge" class="text-[11px] font-medium text-emerald-400 mt-0.5">En banda</span>
+            </div>
+          </div>
+
+          <div id="donut-legend" class="w-full grid grid-cols-2 gap-2 text-xs mt-2"></div>
+        </div>
+
+        <!-- Rebalance Table Card -->
+        <div class="lg:col-span-7 bg-terminal-card border border-terminal-border rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-slate-200">Control por Bloques y Asignación del Aporte</h3>
+              <span class="text-xs text-slate-400">Editá tus montos actuales en USD</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-slate-400 border-b border-terminal-border">
+                    <th class="py-2 pr-2">Bloque</th>
+                    <th class="py-2 px-2 text-right">Obj.</th>
+                    <th class="py-2 px-2 text-right">Actual ($)</th>
+                    <th class="py-2 px-2 text-right">% Real</th>
+                    <th class="py-2 pl-2 text-right text-emerald-400">+ Aporte</th>
+                  </tr>
+                </thead>
+                <tbody id="rebalance-tbody" class="divide-y divide-terminal-border/60"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-terminal-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+            <span>Si un bloque supera su banda (<strong class="text-rose-400">&gt; +5%</strong>), se marca en alerta.</span>
+            <button onclick="switchTab('grafico')" class="text-emerald-400 hover:text-emerald-300 font-medium self-start sm:self-auto">
+              Ir a gráficos USD →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compartimento Separado: Ahorro & Arbitraje Ocasional -->
+      <div class="bg-terminal-card border border-amber-500/30 rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Fuera del 100% de Cartera
+            </span>
+            <h3 class="text-base font-bold text-white mt-1.5">Calculadora de Arbitraje Ocasional y Ahorro en Moneda Dura</h3>
+            <p class="text-xs text-slate-400">Regla: operar solo si la ganancia neta supera <strong class="text-amber-300">2x–3x los costos totales</strong> (aranceles + spreads). La ganancia neta puede sumarse como aporte nuevo.</p>
+          </div>
+          <button onclick="sendArbToRebalance()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-semibold transition self-start md:self-auto">
+            Enviar Ganancia Neta a Aporte ↑
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Monto de la Vuelta ($)</label>
+            <input id="arb-capital" type="number" value="1000" min="0" step="50" oninput="calcArbitrage()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Diferencia Bruta (%)</label>
+            <input id="arb-spread" type="number" value="2.4" min="0" step="0.1" oninput="calcArbitrage()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Costos Totales (%)</label>
+            <input id="arb-cost" type="number" value="0.8" min="0" step="0.1" oninput="calcArbitrage()"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex flex-col justify-center">
+            <span class="text-slate-400 text-[11px]">Costo / Ganancia Neta</span>
+            <div class="font-mono font-bold text-sm mt-0.5">
+              <span id="arb-cost-usd" class="text-rose-400">-$8.00</span>
+              <span class="text-slate-600 mx-1">/</span>
+              <span id="arb-net-usd" class="text-emerald-400">+$16.00</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex flex-col justify-center">
+            <span class="text-slate-400 text-[11px]">Evaluación vs. Costos</span>
+            <span id="arb-verdict" class="font-mono font-bold text-xs mt-1 text-emerald-400">2.00x · OPERABLE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 2: GRÁFICO INTERACTIVO DE TRADINGVIEW                         -->
+    <!-- ===================================================================== -->
+    <section id="sec-grafico" class="tab-section hidden space-y-5">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-terminal-border pb-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Terminal Gráfico en USD (TradingView)</h2>
+          <p class="text-sm text-slate-400 mt-1">Evaluá siempre estructura semanal (<code class="text-emerald-400">1W</code>) y gatillos diarios (<code class="text-emerald-400">1D</code>) en moneda dura.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="tv-custom-symbol" type="text" placeholder="Ej: NASDAQ:NVDA o BCBA:YPFD" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white w-48 focus:border-emerald-500 focus:outline-none" />
+          <button onclick="loadCustomSymbol()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+            Cargar Ticker
+          </button>
+        </div>
+      </header>
+
+      <!-- Banner operativo -->
+      <div class="bg-blue-950/40 border border-blue-500/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-200">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
+          <span><strong>Regla de ejecución local:</strong> Confirmá el patrón técnico en el gráfico en USD de referencia y luego ejecutá el CEDEAR en BYMA usando siempre <strong>órdenes límite</strong>.</span>
+        </div>
+        <span id="tv-current-label" class="font-mono text-emerald-400 font-semibold whitespace-nowrap">Activo: AMEX:SPY</span>
+      </div>
+
+      <!-- Quick Symbol Buttons -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap gap-1.5" id="tv-symbol-buttons"></div>
+      </div>
+
+      <!-- TradingView Container -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl overflow-hidden shadow-2xl">
+        <div id="tv_chart_container" class="w-full h-[540px]"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 3: CRITERIOS, AUDITORÍA IA DIRECTA Y WATCHLIST DINÁMICA       -->
+    <!-- ===================================================================== -->
+    <section id="sec-criterios" class="tab-section hidden space-y-6">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-terminal-border pb-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Criterios, Auditoría IA & Watchlist Dinámica</h2>
+          <p class="text-sm text-slate-400 mt-1">Ejecutá análisis fundamentales y barridos macro con Gemini (o modo híbrido) y gestioná tu watchlist persistente.</p>
+        </div>
+        <button onclick="toggleApiPanel()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 self-start md:self-auto transition">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="api-status-label">Configurar API Gemini (Opcional)</span>
+        </button>
+      </header>
+
+      <!-- Panel Colapsable de Configuración API Key de Google Gemini -->
+      <div id="gemini-api-panel" class="hidden bg-slate-900/95 border border-blue-500/40 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Conexión Directa con Google Gemini API</h3>
+            <p class="text-xs text-slate-400">Tu clave se almacena exclusivamente en <code class="text-blue-300">localStorage</code> de este navegador. Si no cargás clave, los botones operan en modo híbrido (copiar + abrir chat).</p>
+          </div>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-400 hover:text-blue-300 underline whitespace-nowrap">
+            Obtener API Key en Google AI Studio ↗
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+          <div class="sm:col-span-6">
+            <label class="block text-slate-400 mb-1">Gemini API Key</label>
+            <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-slate-400 mb-1">Modelo</label>
+            <select id="gemini-model" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-blue-500 focus:outline-none">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Rápido)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Profundo)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3 flex items-end gap-2">
+            <button onclick="saveGeminiConfig()" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+              Guardar
+            </button>
+            <button onclick="clearGeminiConfig()" class="py-2 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-semibold transition" title="Borrar API Key">
+              Borrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Módulos IA en 2 columnas: Auditoría de Activo + Barrido de Noticias Macro -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Módulo 1: Auditoría Fundamental Directa con IA -->
+        <div class="lg:col-span-7 bg-terminal-card border border-emerald-500/30 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                1. Auditoría Fundamental de Activo con IA
+              </h3>
+              <p class="text-xs text-slate-400">Genera las 5 secciones del Plan Maestro y permite volcar el resultado directo a tu Watchlist.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Ticker / Activo</label>
+              <input id="prompt-ticker" type="text" value="MSFT" oninput="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono uppercase focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tipo de Activo</label>
+              <select id="prompt-type" onchange="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                <option value="CEDEAR / Acción EE. UU.">CEDEAR / Acción EE. UU.</option>
+                <option value="Acción Argentina (BYMA)">Acción Argentina (BYMA)</option>
+                <option value="ETF">ETF</option>
+                <option value="Obligación Negociable">Obligación Negociable</option>
+                <option value="Cripto">Cripto</option>
+                <option value="Par Forex">Par Forex</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Rol Previsto en Cartera</label>
+              <select id="prompt-role" onchange="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none">
+                <option value="Core crecimiento">Core crecimiento</option>
+                <option value="Defensivo / Cobertura">Defensivo / Cobertura</option>
+                <option value="Renta fija / Flujo USD">Renta fija / Flujo USD</option>
+                <option value="Renta Variable Local">Renta Variable Local</option>
+                <option value="Satélite especulativo">Satélite especulativo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="text-xs">
+            <label class="block text-slate-400 mb-1">Contexto o Foco Específico (Opcional)</label>
+            <input id="prompt-context" type="text" placeholder="Ej: Evaluar si está cara tras último balance o impacto de tasas Fed..." oninput="updatePromptPreview()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-run-audit" onclick="runFundamentalAudit()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              <span>Ejecutar Auditoría Fundamental con IA</span>
+            </button>
+            <button onclick="copyGeneratedPrompt()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition">
+              Copiar Prompt
+            </button>
+            <button onclick="togglePromptPreview()" class="px-3.5 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs underline">
+              Ver/Ocultar Plantilla
+            </button>
+          </div>
+
+          <textarea id="prompt-output" rows="6" readonly class="hidden w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-300 leading-relaxed focus:outline-none"></textarea>
+
+          <!-- Resultado Renderizado de Auditoría IA -->
+          <div id="audit-result-box" class="hidden bg-slate-950 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Informe Fundamental Generado</span>
+                <span id="audit-parsed-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200"></span>
+              </div>
+              <button onclick="saveAuditToWatchlist()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                + Guardar en mi Watchlist
+              </button>
+            </div>
+            <div id="audit-result-content" class="text-xs text-slate-200 space-y-2.5 leading-relaxed max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Módulo 2: Barrido General de Noticias & Radar Macro -->
+        <div class="lg:col-span-5 bg-terminal-card border border-blue-500/30 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                2. Barrido de Noticias & Radar Macro
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Filtra ruido mediático y resume catalizadores reales con impacto en tus 6 bloques de cartera.</p>
+            </div>
+
+            <div class="text-xs">
+              <label class="block text-slate-400 mb-1">Enfoque del Barrido</label>
+              <select id="news-sweep-focus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                <option value="General Multi-Activo (EE.UU., Argentina, Cripto y Forex)">General Multi-Activo (Todos los bloques)</option>
+                <option value="Mercado Argentino (Dólar CCL/MEP, BCRA, Inflación, Acciones BYMA y ONs)">Mercado Argentino, Dólar y ONs</option>
+                <option value="Wall Street y Macro Global (Tasas Fed, Inflación EE.UU., S&P 500 y Commodities)">EE. UU., Tasas Fed y Commodities</option>
+                <option value="Cripto (BTC/ETH, ETFs, Liquidez) y Divisas Principales (EUR/USD, USD/JPY)">Cripto & Forex Táctico</option>
+              </select>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-run-sweep" onclick="runNewsSweep()" class="flex-1 py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25M16.5 7.5V18a2.25 2.25 0 002.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 002.25 2.25h13.5M6 7.5h3v3H6v-3z"/></svg>
+                <span>Ejecutar Barrido de Novedades</span>
+              </button>
+              <button onclick="openPortalRadar()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition" title="Abre Investing Calendario + Noticias + TradingView Ideas">
+                Abrir Portales ↗
+              </button>
+            </div>
+
+            <!-- Resultado Barrido de Noticias -->
+            <div id="sweep-result-box" class="hidden bg-slate-950 border border-blue-500/30 rounded-xl p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-blue-300 font-semibold border-b border-slate-800 pb-1.5">
+                <span>Síntesis Ejecutiva de Mercado</span>
+                <span id="sweep-timestamp" class="font-mono text-slate-400"></span>
+              </div>
+              <div id="sweep-result-content" class="text-xs text-slate-200 space-y-2 leading-relaxed max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Tip de rutina dominical:</strong> Ejecutá el barrido general en 2 minutos para detectar eventos binarios (Fed, IPC, balances) antes de programar órdenes límite de la semana.
+          </div>
+        </div>
+      </div>
+
+      <!-- Módulo 3: Watchlist Auditada 100% Editable y Persistente -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-base font-bold text-white">Watchlist Auditada (Editable y Persistente)</h3>
+              <span id="watchlist-alert-counter" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300"></span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Corte mínimo: <strong class="text-emerald-400 font-mono">≥ 7.5/10</strong>. Se alerta automáticamente cuando una auditoría supera los 30 o 90 días sin revisión.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="wl-filter-verdict" onchange="renderWatchlistTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 focus:outline-none">
+              <option value="ALL">Todos los veredictos</option>
+              <option value="APROBADO">Solo Aprobados</option>
+              <option value="EN OBSERVACIÓN">En Observación</option>
+              <option value="DESCARTADO">Descartados</option>
+            </select>
+            <button onclick="openWatchlistModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+              + Nuevo Activo
+            </button>
+            <button onclick="exportWatchlistJSON()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
+              Backup JSON
+            </button>
+            <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">
+              <span>Restaurar JSON</span>
+              <input type="file" accept=".json" onchange="importWatchlistJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Formulario Inline para Agregar / Editar Activo de Watchlist -->
+        <div id="watchlist-editor-box" class="hidden bg-slate-900/95 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 id="wl-editor-title" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Agregar Activo a Watchlist</h4>
+            <button onclick="closeWatchlistModal()" class="text-xs text-slate-400 hover:text-white">Cerrar ✕</button>
+          </div>
+          <form onsubmit="saveWatchlistItem(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
+            <input type="hidden" id="wl-edit-index" value="-1" />
+            <div>
+              <label class="block text-slate-400 mb-1">Ticker</label>
+              <input id="wl-ticker" type="text" required placeholder="AAPL" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tipo</label>
+              <input id="wl-type" type="text" required placeholder="CEDEAR / ETF" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Rol en Cartera</label>
+              <input id="wl-role" type="text" required placeholder="Core Crecimiento" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Puntaje IA</label>
+              <input id="wl-score" type="number" step="0.1" min="0" max="10" required placeholder="8.2" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Veredicto</label>
+              <select id="wl-verdict" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                <option value="APROBADO">APROBADO</option>
+                <option value="EN OBSERVACIÓN">EN OBSERVACIÓN</option>
+                <option value="DESCARTADO">DESCARTADO</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Fecha Auditoría</label>
+              <input id="wl-date" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-white" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-slate-400 mb-1">Tesis / Criterio Clave</label>
+              <input id="wl-notes" type="text" required placeholder="Ej: FCF sólido, esperar pullback a EMA50" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white" />
+            </div>
+            <div class="col-span-2 sm:col-span-4 lg:col-span-8 flex justify-end gap-2 pt-1">
+              <button type="button" onclick="closeWatchlistModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">Cancelar</button>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Guardar en Watchlist</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-terminal-border">
+                <th class="py-2.5 pr-3">Activo</th>
+                <th class="py-2.5 px-2">Tipo</th>
+                <th class="py-2.5 px-2">Rol en Cartera</th>
+                <th class="py-2.5 px-2 text-center">Score IA</th>
+                <th class="py-2.5 px-2">Veredicto</th>
+                <th class="py-2.5 px-2">Vigencia Auditoría</th>
+                <th class="py-2.5 px-2">Criterio / Notas</th>
+                <th class="py-2.5 pl-2 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="watchlist-tbody" class="divide-y divide-terminal-border/60 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Criterios de Selección y Descarte por Bloque -->
+      <div class="space-y-3 pt-2">
+        <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Reglas de Selección y Descarte por Bloque</h3>
+        <div class="flex flex-wrap gap-2" id="criteria-block-tabs"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="criteria-cards-container"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 4: CHECKLIST PRE-OPERACIÓN, RIESGO 1R Y BITÁCORA CSV          -->
+    <!-- ===================================================================== -->
+    <section id="sec-riesgo" class="tab-section hidden space-y-6">
+      <header class="border-b border-terminal-border pb-4">
+        <h2 class="text-xl md:text-2xl font-bold text-white">Checklist Pre-Trade, Calculadora 1R y Bitácora</h2>
+        <p class="text-sm text-slate-400 mt-1">Control de tamaño de posición, gestión de parciales/trailing stop semanal y exportación directa a CSV.</p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Pre-Trade Checklist -->
+        <div class="lg:col-span-5 bg-terminal-card border border-terminal-border rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Checklist Pre-Operación</h3>
+              <button onclick="resetChecklist()" class="text-xs text-slate-400 hover:text-white underline">Limpiar</button>
+            </div>
+            <div class="space-y-2.5 text-xs" id="pretrade-checklist">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Filtro Fundamental IA ≥ 7.5/10</strong> y sin presentación de balance en los próximos 10 días.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Gráfico en USD:</strong> Tendencia alcista/acumulación en <code class="text-emerald-400">1W</code> y gatillo técnico claro en <code class="text-emerald-400">1D/4H</code>.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Límites de Cartera:</strong> Activo ≤ 8%–10% del total y bloque dentro de su banda operativa (±5%).</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Solo Forex:</strong> Sin pares correlacionados abiertos en igual sentido y sin noticias macro en 30–60 min.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-slate-700">
+                <input type="checkbox" onchange="updateChecklistStatus()" class="mt-0.5 rounded text-emerald-500 focus:ring-0 bg-slate-800 border-slate-600" />
+                <span><strong>Ejecución:</strong> Stop Loss técnico definido antes de entrar y <strong>orden límite</strong> cargada en BYMA.</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="checklist-banner" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-center text-slate-400">
+            Completá los 5 puntos antes de enviar la orden al bróker (0/5).
+          </div>
+        </div>
+
+        <!-- 1R Position Sizing Calculator -->
+        <div class="lg:col-span-7 bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Calculadora de Tamaño de Posición (1R)</h3>
+              <p class="text-xs text-slate-400">Dimensioná los nominales exactos según tu riesgo máximo permitido en USD.</p>
+            </div>
+            <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+              Riesgo Sugerido: 0.5% – 1.0%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Capital Base (USD)</label>
+              <input id="r-capital" type="number" value="10000" min="10" step="100" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Riesgo Máx (%)</label>
+              <input id="r-risk-pct" type="number" value="0.75" min="0.01" max="5" step="0.05" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Entrada (USD)</label>
+              <input id="r-entry" type="number" value="420" min="0.0001" step="0.5" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Stop Inicial (USD)</label>
+              <input id="r-stop" type="number" value="395" min="0.0001" step="0.5" oninput="calcPosition1R()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Calculated Outputs -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Riesgo Total (1R en USD)</span>
+              <span id="out-risk-usd" class="text-base font-bold font-mono text-rose-400">$75.00</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Distancia Unitaria 1R</span>
+              <span id="out-unit-1r" class="text-base font-bold font-mono text-slate-200">$25.00 (5.95%)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 col-span-2 sm:col-span-1">
+              <span class="block text-[11px] text-emerald-300">Cantidad a Comprar</span>
+              <span id="out-qty" class="text-base font-bold font-mono text-emerald-400">3.000 unid.</span>
+            </div>
+          </div>
+
+          <!-- Target Levels -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <span class="text-slate-400 block">1. Break-Even (+1R):</span>
+              <strong id="out-be" class="font-mono text-blue-400 text-sm">$445.00</strong>
+              <span class="block text-[11px] text-slate-500">Subir stop a entrada</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">2. Parcial 25–30% (+2R):</span>
+              <strong id="out-tp1" class="font-mono text-emerald-400 text-sm">$470.00</strong>
+              <span class="block text-[11px] text-slate-500">Asegurar caja en FCI</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">3. Extensión (+2.5R):</span>
+              <strong id="out-tp2" class="font-mono text-amber-400 text-sm">$482.50</strong>
+              <span class="block text-[11px] text-slate-500">Resto sigue Trailing 1W</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bitácora Rápida + Exportación CSV -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Bitácora de Operaciones (Guardado Local + Exportación CSV)</h3>
+            <p class="text-xs text-slate-400">Consolidá tus operaciones por <code class="text-emerald-400">ID_Trade</code> y descargá la planilla compatible con Excel / Google Sheets.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportJournalCSV()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+              <span>Descargar CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form to add trade -->
+        <form onsubmit="addTradeRow(event)" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+          <div>
+            <label class="block text-slate-400 mb-1">ID Trade</label>
+            <input id="tr-id" type="text" required placeholder="T-001" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Activo</label>
+            <input id="tr-asset" type="text" required placeholder="MSFT" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white uppercase" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Bloque</label>
+            <select id="tr-block" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+              <option value="RV Internacional">RV Internacional</option>
+              <option value="RF USD / Defensivo">RF USD / Defensivo</option>
+              <option value="Acciones AR">Acciones AR</option>
+              <option value="Satélite Cripto">Satélite Cripto</option>
+              <option value="Satélite Forex">Satélite Forex</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Score IA</label>
+            <input id="tr-score" type="number" step="0.1" min="1" max="10" value="8.4" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Setup</label>
+            <select id="tr-setup" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+              <option value="Pullback EMA50">Pullback EMA50</option>
+              <option value="Sobreventa 1W">Sobreventa 1W</option>
+              <option value="Breakout & Retest">Breakout &amp; Retest</option>
+              <option value="Fundamental / ON">Fundamental / ON</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Nominales</label>
+            <input id="tr-qty" type="number" step="any" required placeholder="10" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Entrada USD</label>
+            <input id="tr-entry" type="number" step="any" required placeholder="420.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Stop Inicial USD</label>
+            <input id="tr-stop" type="number" step="any" required placeholder="395.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Parcial 1 USD</label>
+            <input id="tr-p1" type="number" step="any" placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Trailing 1W USD</label>
+            <input id="tr-trail" type="number" step="any" placeholder="410.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Estado</label>
+            <select id="tr-status" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+              <option value="ABIERTA">ABIERTA</option>
+              <option value="PARCIAL TOMADO">PARCIAL TOMADO</option>
+              <option value="CERRADA">CERRADA</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1 lg:col-span-5 flex items-end">
+            <button type="submit" class="w-full py-1.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+              + Registrar en Bitácora
+            </button>
+          </div>
+        </form>
+
+        <!-- Trades Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-slate-400 border-b border-terminal-border">
+                <th class="py-2 pr-2">ID</th>
+                <th class="py-2 px-2">Fecha</th>
+                <th class="py-2 px-2">Activo</th>
+                <th class="py-2 px-2">Bloque</th>
+                <th class="py-2 px-2">IA</th>
+                <th class="py-2 px-2">Setup</th>
+                <th class="py-2 px-2 text-right">Cant.</th>
+                <th class="py-2 px-2 text-right">Entrada</th>
+                <th class="py-2 px-2 text-right">Stop 1R</th>
+                <th class="py-2 px-2 text-right">Riesgo USD</th>
+                <th class="py-2 px-2 text-right">Trailing 1W</th>
+                <th class="py-2 px-2">Estado</th>
+                <th class="py-2 pl-2 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="journal-tbody" class="divide-y divide-terminal-border/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECCIÓN 5: HUB DE BROKERS, NOTICIAS, MULTIMEDIA Y REDES               -->
+    <!-- ===================================================================== -->
+    <section id="sec-hub" class="tab-section hidden space-y-6">
+      <header class="border-b border-terminal-border pb-4">
+        <h2 class="text-xl md:text-2xl font-bold text-white">Hub de Ejecución, Noticias Fundamentales y Multimedia</h2>
+        <p class="text-sm text-slate-400 mt-1">Accesos directos a tus plataformas operativas, calendarios macro, foros y referentes curados por temática.</p>
+      </header>
+
+      <!-- 1. Brokers y Plataformas -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">1. Brokers y Plataformas de Ejecución</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <!-- Local & CEDEARs -->
+          <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 space-y-3">
+            <div class="font-semibold text-white flex items-center justify-between">
+              <span>CEDEARs, Acciones AR & ONs</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">BYMA</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <a href="https://www.invertironline.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>IOL (InvertirOnline)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.balanz.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Balanz</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.bullmarketbrokers.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Bull Market Brokers</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://cocos.capital/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Cocos Capital</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.libertex.org/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Libertex (CEDEARs/CFDs)</span><span class="text-slate-500">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- FCI Terceros -->
+          <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 space-y-3">
+            <div class="font-semibold text-white flex items-center justify-between">
+              <span>FCI (Gestión Delegada)</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-300">20%</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <a href="https://www.galicia.ar/personas/inversiones/fondos-fima" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Fondos Fima (Galicia)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.mercadopago.com.ar/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Mercado Pago (Fondo)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.brubank.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Brubank (FCI)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.bullmarketbrokers.com/Inversiones/Fondos" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Bull Market Supermercado FCI</span><span class="text-slate-500">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Cripto y Earn -->
+          <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 space-y-3">
+            <div class="font-semibold text-white flex items-center justify-between">
+              <span>Cripto & Earn USD</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">10% + 3%</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <a href="https://www.binance.com/es" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Binance (Spot &amp; Earn)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://nexo.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Nexo (Earn USD/USDT)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.bybit.com/es-ES" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Bybit</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://www.coinbase.com/es" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Coinbase (Referencia)</span><span class="text-slate-500">↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Forex & Noticias -->
+          <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 space-y-3">
+            <div class="font-semibold text-white flex items-center justify-between">
+              <span>Forex, Calendario & Foros</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Macro</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <a href="https://www.libertex.org/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Libertex (Cuenta Forex 2%)</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://es.investing.com/economic-calendar/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 flex items-center justify-between text-amber-200 transition">
+                <span>Calendario Económico Investing</span><span>↗</span>
+              </a>
+              <a href="https://es.investing.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Investing.com Noticias</span><span class="text-slate-500">↗</span>
+              </a>
+              <a href="https://es.tradingview.com/ideas/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between text-slate-200 transition">
+                <span>Foros e Ideas TradingView</span><span class="text-slate-500">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Buscador Rápido de Análisis en YouTube y X/Twitter -->
+      <div class="bg-terminal-card border border-terminal-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-white">Búsqueda Rápida de Análisis por Ticker o Tema</h3>
+          <p class="text-xs text-slate-400">Revisá contexto fundamental o sentimiento reciente en YouTube o X (Twitter) sin perder tiempo en el feed.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="social-query" type="text" value="S&P 500 analisis fundamental" placeholder="Ej: YPF balance, BTC, EURUSD..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-56 focus:border-emerald-500 focus:outline-none" />
+          <button onclick="searchExternal('youtube')" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
+            Buscar en YouTube ↗
+          </button>
+          <button onclick="searchExternal('x')" class="px-3.5 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition">
+            Buscar en X (Twitter) ↗
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Multimedia, Canales y Referentes por Temática -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider">2. Canales, Podcasts y Referentes Curados</h3>
+          <div class="flex flex-wrap gap-1.5" id="media-filter-pills"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="media-creators-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. UTILIDAD DE NOTIFICACIONES (TOAST) Y NAVEGACIÓN DE PESTAÑAS
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      }, 10);
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    let tvInitialized = false;
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-400', 'hover:text-slate-100', 'hover:bg-terminal-hover');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-400', 'hover:text-slate-100', 'hover:bg-terminal-hover');
+        }
+      });
+
+      if (tabId === 'grafico' && !tvInitialized) {
+        initTradingView('AMEX:SPY');
+        tvInitialized = true;
+      }
+    }
+
+    // =========================================================================
+    // 2. TABLERO DE CARTERA, GRÁFICO SVG Y CALCULADORA DE REBALANCEO
+    // =========================================================================
+    const portfolioBlocks = [
+      { id: 'intl', name: '1. RV Internacional (EE.UU/Global/Prod.)', target: 35, current: 3200, color: '#10b981' },
+      { id: 'rf',   name: '2. Renta Fija USD, GLD & Defensivos',     target: 20, current: 1800, color: '#3b82f6' },
+      { id: 'fci',  name: '3. FCI a Cargo de Terceros',              target: 20, current: 2200, color: '#6366f1' },
+      { id: 'earn', name: '4. Rendimiento Pasivo USD (Earn)',        target: 10, current: 1100, color: '#06b6d4' },
+      { id: 'ar',   name: '5. Acciones Argentinas (Local)',          target: 10, current: 1200, color: '#f59e0b' },
+      { id: 'sat',  name: '6. Satélite (Cripto 3% + Forex 2%)',      target: 5,  current: 500,  color: '#ec4899' }
+    ];
+
+    function renderPortfolioTable() {
+      const tbody = document.getElementById('rebalance-tbody');
+      tbody.innerHTML = portfolioBlocks.map((b, idx) => `
+        <tr>
+          <td class="py-2.5 pr-2 font-medium text-slate-200 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${b.color}"></span>
+            <span>${b.name}</span>
+          </td>
+          <td class="py-2.5 px-2 text-right font-mono text-slate-400">${b.target}%</td>
+          <td class="py-2.5 px-2 text-right">
+            <input type="number" min="0" step="50" value="${b.current}" oninput="updateBlockAmount(${idx}, this.value)"
+              class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-right font-mono text-white focus:border-emerald-500 focus:outline-none" />
+          </td>
+          <td id="real-pct-${idx}" class="py-2.5 px-2 text-right font-mono"></td>
+          <td id="alloc-add-${idx}" class="py-2.5 pl-2 text-right font-mono font-semibold text-emerald-400"></td>
+        </tr>
+      `).join('');
+      recalculatePortfolio();
+    }
+
+    function updateBlockAmount(idx, val) {
+      portfolioBlocks[idx].current = Math.max(0, parseFloat(val) || 0);
+      recalculatePortfolio();
+    }
+
+    function resetPortfolioDefaults() {
+      const defaults = [3200, 1800, 2200, 1100, 1200, 500];
+      portfolioBlocks.forEach((b, i) => b.current = defaults[i]);
+      document.getElementById('new-deposit-input').value = 500;
+      renderPortfolioTable();
+      showToast('Valores de ejemplo restaurados');
+    }
+
+    function loadIdealAllocation() {
+      const total = portfolioBlocks.reduce((acc, b) => acc + b.current, 0) || 10000;
+      portfolioBlocks.forEach(b => b.current = Math.round((total * b.target) / 100));
+      renderPortfolioTable();
+      showToast('Pesos ideales aplicados sobre el capital actual');
+    }
+
+    function recalculatePortfolio() {
+      const currentTotal = portfolioBlocks.reduce((sum, b) => sum + b.current, 0);
+      const newDeposit = Math.max(0, parseFloat(document.getElementById('new-deposit-input').value) || 0);
+      const projectedTotal = currentTotal + newDeposit;
+
+      const deficits = portfolioBlocks.map(b => {
+        const idealVal = (projectedTotal * b.target) / 100;
+        return Math.max(0, idealVal - b.current);
+      });
+      const totalDeficit = deficits.reduce((s, d) => s + d, 0);
+
+      let outOfBandCount = 0;
+
+      portfolioBlocks.forEach((b, idx) => {
+        const realPct = currentTotal > 0 ? (b.current / currentTotal) * 100 : 0;
+        const diff = realPct - b.target;
+        const isOutOfBand = Math.abs(diff) > 5;
+        if (isOutOfBand) outOfBandCount++;
+
+        const pctCell = document.getElementById(`real-pct-${idx}`);
+        pctCell.innerHTML = `<span class="${isOutOfBand ? 'text-rose-400 font-bold' : 'text-slate-200'}">${realPct.toFixed(1)}%</span>` +
+          (isOutOfBand ? ` <span class="text-[10px] text-rose-400">(${diff > 0 ? '+' : ''}${diff.toFixed(1)}%)</span>` : '');
+
+        let addUsd = 0;
+        if (newDeposit > 0) {
+          if (totalDeficit > 0) {
+            addUsd = (deficits[idx] / totalDeficit) * newDeposit;
+          } else {
+            addUsd = (b.target / 100) * newDeposit;
+          }
+        }
+        document.getElementById(`alloc-add-${idx}`).textContent = addUsd > 0 ? `+$${addUsd.toFixed(0)}` : '$0';
+      });
+
+      document.getElementById('kpi-current-total').textContent = `$${currentTotal.toLocaleString('en-US')}`;
+      document.getElementById('kpi-projected-total').textContent = `$${projectedTotal.toLocaleString('en-US')}`;
+      document.getElementById('donut-total-usd').textContent = `$${projectedTotal.toLocaleString('en-US')}`;
+
+      const badge = document.getElementById('donut-status-badge');
+      const advice = document.getElementById('rebalance-advice');
+      if (outOfBandCount > 0) {
+        badge.textContent = `${outOfBandCount} bloque(s) fuera de banda`;
+        badge.className = 'text-[11px] font-medium text-amber-400 mt-0.5';
+        advice.textContent = '⚠ Priorizá flujo hacia bloques rezagados o recortá excedentes > +5%.';
+      } else {
+        badge.textContent = 'Todos en banda (±5%)';
+        badge.className = 'text-[11px] font-medium text-emerald-400 mt-0.5';
+        advice.textContent = '✓ Cartera equilibrada dentro de bandas moderadas.';
+      }
+
+      drawDonutChart();
+    }
+
+    function drawDonutChart() {
+      const svg = document.getElementById('portfolio-donut');
+      const legend = document.getElementById('donut-legend');
+      const radius = 88;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      svg.innerHTML = '';
+      legend.innerHTML = '';
+
+      portfolioBlocks.forEach(b => {
+        const pct = b.target / 100;
+        const dash = pct * circumference;
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '120');
+        circle.setAttribute('cy', '120');
+        circle.setAttribute('r', radius);
+        circle.setAttribute('fill', 'transparent');
+        circle.setAttribute('stroke', b.color);
+        circle.setAttribute('stroke-width', '26');
+        circle.setAttribute('stroke-dasharray', `${dash - 2} ${circumference}`);
+        circle.setAttribute('stroke-dashoffset', -offset);
+        svg.appendChild(circle);
+        offset += dash;
+
+        legend.innerHTML += `
+          <div class="flex items-center justify-between bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+            <span class="flex items-center gap-1.5 truncate text-slate-300">
+              <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${b.color}"></span>
+              <span class="truncate">${b.name.split('.')[1].trim()}</span>
+            </span>
+            <span class="font-mono font-semibold text-white ml-1">${b.target}%</span>
+          </div>
+        `;
+      });
+    }
+
+    let lastArbNet = 16;
+    function calcArbitrage() {
+      const cap = Math.max(0, parseFloat(document.getElementById('arb-capital').value) || 0);
+      const spread = Math.max(0, parseFloat(document.getElementById('arb-spread').value) || 0);
+      const costPct = Math.max(0, parseFloat(document.getElementById('arb-cost').value) || 0);
+
+      const grossUsd = cap * (spread / 100);
+      const costUsd = cap * (costPct / 100);
+      const netUsd = grossUsd - costUsd;
+      lastArbNet = Math.max(0, netUsd);
+
+      const ratio = costUsd > 0 ? (netUsd / costUsd) : 0;
+
+      document.getElementById('arb-cost-usd').textContent = `-$${costUsd.toFixed(2)}`;
+      document.getElementById('arb-net-usd').textContent = `${netUsd >= 0 ? '+' : ''}$${netUsd.toFixed(2)}`;
+      document.getElementById('arb-net-usd').className = `font-mono font-bold ${netUsd > 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const verdict = document.getElementById('arb-verdict');
+      if (ratio >= 2) {
+        verdict.textContent = `${ratio.toFixed(2)}x · OPERABLE (≥ 2x costos)`;
+        verdict.className = 'font-mono font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+      } else if (netUsd > 0) {
+        verdict.textContent = `${ratio.toFixed(2)}x · MARGEN BAJO (< 2x)`;
+        verdict.className = 'font-mono font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+      } else {
+        verdict.textContent = `NO OPERAR (Pérdida neta)`;
+        verdict.className = 'font-mono font-semibold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+      }
+    }
+
+    function sendArbToRebalance() {
+      if (lastArbNet <= 0) {
+        showToast('La ganancia neta debe ser mayor a $0 para enviar a cartera');
+        return;
+      }
+      const depositInput = document.getElementById('new-deposit-input');
+      const currentDep = parseFloat(depositInput.value) || 0;
+      depositInput.value = (currentDep + lastArbNet).toFixed(2);
+      recalculatePortfolio();
+      showToast(`+$${lastArbNet.toFixed(2)} USD enviados al simulador de aportes`);
+    }
+
+    // =========================================================================
+    // 3. TRADINGVIEW WIDGET EMBED
+    // =========================================================================
+    const tvPresets = [
+      { label: 'SPY (S&P 500)', symbol: 'AMEX:SPY' },
+      { label: 'QQQ (Nasdaq)', symbol: 'NASDAQ:QQQ' },
+      { label: 'MSFT', symbol: 'NASDAQ:MSFT' },
+      { label: 'GLD (Oro)', symbol: 'AMEX:GLD' },
+      { label: 'XLE (Energía)', symbol: 'AMEX:XLE' },
+      { label: 'COPX (Cobre)', symbol: 'AMEX:COPX' },
+      { label: 'EWZ (Brasil)', symbol: 'AMEX:EWZ' },
+      { label: 'FXI (China)', symbol: 'AMEX:FXI' },
+      { label: 'EWJ (Japón)', symbol: 'AMEX:EWJ' },
+      { label: 'EWG (Alemania)', symbol: 'AMEX:EWG' },
+      { label: 'BTC/USDT', symbol: 'BINANCE:BTCUSDT' },
+      { label: 'ETH/USDT', symbol: 'BINANCE:ETHUSDT' },
+      { label: 'EUR/USD', symbol: 'FX:EURUSD' },
+      { label: 'USD/JPY', symbol: 'FX:USDJPY' },
+      { label: 'USD/CHF', symbol: 'FX:USDCHF' },
+      { label: 'AUD/USD', symbol: 'FX:AUDUSD' }
+    ];
+
+    function renderTvButtons() {
+      const container = document.getElementById('tv-symbol-buttons');
+      container.innerHTML = tvPresets.map(p => `
+        <button onclick="initTradingView('${p.symbol}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600/20 hover:border-emerald-500/40 hover:text-emerald-300 border border-slate-800 text-xs font-mono text-slate-300 transition">
+          ${p.label}
+        </button>
+      `).join('');
+    }
+
+    function loadCustomSymbol() {
+      const val = document.getElementById('tv-custom-symbol').value.trim().toUpperCase();
+      if (!val) return;
+      initTradingView(val);
+    }
+
+    function initTradingView(symbol) {
+      document.getElementById('tv-current-label').textContent = `Activo: ${symbol}`;
+      const container = document.getElementById('tv_chart_container');
+      container.innerHTML = '';
+
+      if (typeof TradingView !== 'undefined') {
+        new TradingView.widget({
+          autosize: true,
+          symbol: symbol,
+          interval: 'D',
+          timezone: 'America/Argentina/Buenos_Aires',
+          theme: 'dark',
+          style: '1',
+          locale: 'es',
+          toolbar_bg: '#111827',
+          enable_publishing: false,
+          hide_side_toolbar: false,
+          allow_symbol_change: true,
+          studies: ['MASimple@tv-basicstudies', 'RSI@tv-basicstudies'],
+          container_id: 'tv_chart_container'
+        });
+      } else {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center p-6 text-center text-slate-400 text-sm">
+            <p class="mb-3">No se pudo cargar el script externo de TradingView en este entorno.</p>
+            <a href="https://es.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">
+              Abrir ${symbol} en TradingView ↗
+            </a>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 4. CRITERIOS, AUDITORÍA IA CON GEMINI API Y WATCHLIST DINÁMICA
+    // =========================================================================
+    const criteriaData = [
+      {
+        id: 'intl',
+        label: '1. RV Internacional (35%)',
+        yes: [
+          'Acciones/CEDEARs con puntaje fundamental IA ≥ 7.5/10, Free Cash Flow positivo y ventaja competitiva real.',
+          'ETFs líquidos (SPY, QQQ, DIA, EWZ, FXI, EWJ, EWG) con bajo expense ratio y estructura alcista en 1W.',
+          'Productores de energía/metales (XLE, COPX) para capturar ciclo productivo y dividendos sin rollover.',
+          'Entradas en pullback a EMA 50/200 diaria o sobreventa semanal con divergencia alcista.'
+        ],
+        no: [
+          'Acciones a menos de 10 días de presentar balance trimestral (riesgo binario de gap).',
+          'ETFs directos de futuros con alto costo de contango/rollover (ej. USO) en horizonte 1–5 años.',
+          'Comprar tras subas verticales parabólicas con RSI semanal > 75 sin descanso.',
+          'Analizar entradas usando gráficos en pesos argentinos en lugar de USD.'
+        ]
+      },
+      {
+        id: 'rf',
+        label: '2. Renta Fija USD & Defensivos (20%)',
+        yes: [
+          'ONs / Bonos USD de emisores con Deuda Neta/EBITDA baja (< 2.5x), ingresos en USD/exportación y liquidez secundaria.',
+          'Vencimientos alineados al horizonte de 1 a 5 años (preferentemente amortizables o de emisores primera línea).',
+          'Oro físico directo vía ETF (GLD / IAU) como refugio sin rollover de futuros.',
+          'ETFs defensivos (XLP consumo básico, XLV salud) con baja volatilidad relativa.'
+        ],
+        no: [
+          'ONs high yield de emisores sobreendeudados o títulos ilíquidos con puntas muy abiertas.',
+          'Mineras de oro volátiles (GDX) cuando el objetivo del bloque es cobertura defensiva pura.',
+          'Bonos de duration excesivamente larga (> 7–10 años) incompatibles con perfil moderado.'
+        ]
+      },
+      {
+        id: 'fci',
+        label: '3. FCI Terceros (20%)',
+        yes: [
+          'Administradoras de trayectoria (Fima/Galicia, Bull Market, fondos money market de billeteras líquidas).',
+          'Plazo de rescate claro (T+0 para liquidez inmediata o T+1/T+2 para renta fija corto plazo).',
+          'Cartera transparente y comisiones de administración acordes al rendimiento.'
+        ],
+        no: [
+          'Fondos opacos, con alta concentración en activos ilíquidos o rescate lento (T+3 o más) para capital táctico.',
+          'Dejar dinero destinado a crecimiento de 5 años estancado indefinidamente en pesos sin cobertura.'
+        ]
+      },
+      {
+        id: 'earn',
+        label: '4. Earn USD (10%)',
+        yes: [
+          'Diversificar el 10% entre al menos 2 o 3 plataformas (Binance, Nexo, Bybit).',
+          'Priorizar stablecoins de alta liquidez y auditoría de reservas transparente.',
+          'Esquemas flexibles o plazos cortos que permitan retirar rápido ante alertas de mercado.'
+        ],
+        no: [
+          'Concentrar el 100% del bloque Earn en una única plataforma centralizada.',
+          'Perseguir tasas promocionales anormalmente altas sin respaldo claro.',
+          'Usar stablecoins algorítmicas o de baja profundidad de mercado.'
+        ]
+      },
+      {
+        id: 'ar',
+        label: '5. Acciones Argentinas (10%)',
+        yes: [
+          'Empresas líderes líquidas en BYMA (priorizando Energía/Gas/Transporte regulado y Bancos sólidos).',
+          'Generación genuina de caja operativa y anclaje en tarifas o ingresos vinculados al dólar.',
+          'Entradas tras retrocesos sanos mirando el gráfico en USD (ADR o CCL) y con órdenes límite.'
+        ],
+        no: [
+          'Micro-caps ilíquidas donde quedar atrapado ante un cambio de humor del mercado.',
+          'Empresas con balance frágil o dependencia total de subsidios sin visibilidad.',
+          'Comprar en euforia mirando solo la suba nominal en pesos.'
+        ]
+      },
+      {
+        id: 'sat',
+        label: '6. Satélite Cripto (3%) & Forex (2%)',
+        yes: [
+          'Cripto: BTC y ETH tras Breakout & Retest con volumen en 1D/4H y Stop Loss obligatorio.',
+          'Forex: Pares mayores líquidos (EUR/USD, USD/CHF, USD/JPY, AUD/USD), apalancamiento real ≤ 1:3 a 1:5.',
+          'Forex: Riesgo máximo de 0.5%–1% de la subcuenta del 2% (0.01%–0.02% de cartera total).',
+          'Forex: Regla de NO duplicación en pares correlacionados (AUD/USD + NZD/USD o USD/JPY + EUR/JPY).'
+        ],
+        no: [
+          'Altcoins especulativas/memecoins o promediar a la baja sin stop en cripto o Forex.',
+          'Abrir dos pares correlacionados en igual sentido sumando doble riesgo macro.',
+          'Operar Forex 30–60 minutos antes de noticias de alto impacto (Fed, BCE, BoJ, IPC, NFP).'
+        ]
+      },
+      {
+        id: 'arb',
+        label: 'Extra: Ahorro & Arbitraje',
+        yes: [
+          'Operar solo cuando la ganancia neta esperada supera 2x a 3x los costos totales (aranceles + spreads).',
+          'Mantener un cupo máximo acotado fuera del 100% de la cartera de inversión.',
+          'Ingresar los excedentes ganados como nuevo aporte al bloque más rezagado.'
+        ],
+        no: [
+          'Mezclar los resultados de vueltas cambiarias con el rendimiento porcentual de la cartera.',
+          'Quedarse expuesto en pesos sin cobertura esperando una brecha incierta.'
+        ]
+      }
+    ];
+
+    function renderCriteriaTabs(activeId = 'intl') {
+      const tabs = document.getElementById('criteria-block-tabs');
+      tabs.innerHTML = criteriaData.map(c => `
+        <button onclick="renderCriteriaTabs('${c.id}')" class="px-3 py-2 rounded-xl text-xs font-medium border transition ${
+          c.id === activeId
+            ? 'bg-emerald-600/20 border-emerald-500/50 text-emerald-300'
+            : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+        }">
+          ${c.label}
+        </button>
+      `).join('');
+
+      const item = criteriaData.find(c => c.id === activeId);
+      const container = document.getElementById('criteria-cards-container');
+      container.innerHTML = `
+        <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-2xl p-5 space-y-3">
+          <h4 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+            <span>Qué SÍ Seleccionar (${item.label})</span>
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-200 leading-relaxed">
+            ${item.yes.map(y => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">✓</span><span>${y}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-rose-950/20 border border-rose-500/30 rounded-2xl p-5 space-y-3">
+          <h4 class="text-sm font-bold text-rose-400 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span>Qué DESCARTAR / No Operar</span>
+          </h4>
+          <ul class="space-y-2 text-xs text-slate-200 leading-relaxed">
+            ${item.no.map(n => `<li class="flex items-start gap-2"><span class="text-rose-400 font-bold">✕</span><span>${n}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function updatePromptPreview() {
+      const ticker = document.getElementById('prompt-ticker').value.trim() || '[TICKER]';
+      const type = document.getElementById('prompt-type').value;
+      const role = document.getElementById('prompt-role').value;
+      const extraContext = document.getElementById('prompt-context').value.trim();
+
+      const text = `Actuá como mi analista senior de research fundamental. Necesito que evalúes el siguiente activo para decidir si entra en mi watchlist de cartera moderada (horizonte 1 a 5 años, operativa desde Argentina).
+
+- Ticker / Activo: ${ticker}
+- Tipo de activo: ${type}
+- Rol previsto en cartera: ${role}${extraContext ? `\n- Foco adicional solicitado: ${extraContext}` : ''}
+
+Devolveme el análisis estructurado estrictamente en estas 5 secciones, de forma concisa y accionable:
+
+1. RESUMEN EJECUTIVO Y TESIS (máx. 4 líneas):
+- Qué hace el activo/protocolo y cuál es su ventaja competitiva real (moat o efecto de red).
+- Viento de cola o de frente en el contexto macro actual (tasas, ciclo económico, regulación).
+
+2. DIAGNÓSTICO DE CALIDAD FUNDAMENTAL:
+- Si es CEDEAR/Acción: evaluá crecimiento de ingresos/EPS, márgenes operativos/ROIC, salud del balance (deuda neta vs. flujo de caja libre) y valuación actual frente a su promedio histórico de 5 años.
+- Si es Cripto: evaluá tokenomics (emisión, inflación/quema, desbloqueos), adopción real (TVL, usuarios activos, ingresos del protocolo), liquidez y seguridad/descentralización.
+- Si es ETF: evaluá composición sectorial, concentración en top holdings, expense ratio y sensibilidad a tasas de interés.
+- Si es ON / Forex: evaluá cobertura de deuda/flujo en USD o diferenciales de tasas de bancos centrales y liquidez.
+
+3. MATRIZ DE RIESGOS Y CATALIZADORES:
+- Top 3 riesgos principales (específicos del negocio, regulatorios o de mercado).
+- Próximos catalizadores clave y fechas críticas a vigilar (próximo balance, halving/upgrade, datos macro).
+- Particularidad operativa local (liquidez del CEDEAR/acción en BYMA, ratio de conversión o riesgo de custodia/red en cripto).
+
+4. SCORECARD DE CALIDAD (Puntaje 1 a 10):
+Puntuá cada pilar del 1 al 10 y calculá el promedio:
+- Solidez financiera / Estructura: [X/10]
+- Ventaja competitiva / Adopción: [X/10]
+- Valuación / Margen de seguridad actual: [X/10]
+- Adecuación a perfil moderado (1-5 años): [X/10]
+- PUNTAJE TOTAL: [X.X/10]
+
+5. VEREDICTO PARA FILTRO TÉCNICO:
+Indicá explícitamente una de estas 3 etiquetas y el motivo en 1 línea:
+- [APROBADO PARA BUSCAR ENTRADA TÉCNICA] (Puntaje >= 7.5 y sin eventos binarios inminentes)
+- [EN OBSERVACIÓN / ESPERAR] (Buen activo pero caro por valuación o a menos de 10 días de balance/evento crítico)
+- [DESCARTADO] (Fundamentos débiles o riesgo incompatible con perfil moderado)`;
+
+      document.getElementById('prompt-output').value = text;
+      return text;
+    }
+
+    function togglePromptPreview() {
+      const box = document.getElementById('prompt-output');
+      box.classList.toggle('hidden');
+    }
+
+    function copyGeneratedPrompt() {
+      const text = updatePromptPreview();
+      const textarea = document.getElementById('prompt-output');
+      const wasHidden = textarea.classList.contains('hidden');
+      if (wasHidden) textarea.classList.remove('hidden');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Prompt de Auditoría IA copiado al portapapeles');
+      } catch (e) {
+        showToast('Seleccioná y copiá el texto del recuadro');
+      }
+      if (wasHidden) textarea.classList.add('hidden');
+    }
+
+    const GEMINI_KEY_STORAGE = 'cc_gemini_api_key_v1';
+    const GEMINI_MODEL_STORAGE = 'cc_gemini_model_v1';
+    const DEFAULT_GEMINI_MODEL = 'gemini-3-flash-preview';
+    const FALLBACK_GEMINI_MODEL = 'gemini-3.1-pro-preview';
+
+    function normalizeGeminiModel(rawModel) {
+      if (!rawModel) return DEFAULT_GEMINI_MODEL;
+      if (rawModel === 'gemini-3-flash-preview' || rawModel === 'gemini-3.1-pro-preview') {
+        return rawModel;
+      }
+      if (/pro/i.test(rawModel)) return FALLBACK_GEMINI_MODEL;
+      return DEFAULT_GEMINI_MODEL;
+    }
+
+    function toggleApiPanel() {
+      document.getElementById('gemini-api-panel').classList.toggle('hidden');
+    }
+
+    function loadGeminiConfig() {
+      try {
+        const key = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+        const model = normalizeGeminiModel(localStorage.getItem(GEMINI_MODEL_STORAGE));
+        localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+        document.getElementById('gemini-api-key').value = key;
+        document.getElementById('gemini-model').value = model;
+        updateApiStatusBadge(Boolean(key));
+      } catch (e) {}
+    }
+
+    function saveGeminiConfig() {
+      const key = document.getElementById('gemini-api-key').value.trim();
+      const model = normalizeGeminiModel(document.getElementById('gemini-model').value);
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, key);
+        localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+      } catch (e) {}
+      updateApiStatusBadge(Boolean(key));
+      document.getElementById('gemini-api-panel').classList.add('hidden');
+      showToast(key ? `API Key guardada (${model})` : 'Modo híbrido activado (sin API Key)');
+    }
+
+    function clearGeminiConfig() {
+      document.getElementById('gemini-api-key').value = '';
+      try {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      updateApiStatusBadge(false);
+      showToast('API Key eliminada del navegador');
+    }
+
+    function updateApiStatusBadge(hasKey) {
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      if (hasKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'API Gemini Conectada ✓';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Configurar API Gemini (Opcional)';
+      }
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timerId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Tiempo de espera agotado (${Math.round(timeoutMs / 1000)}s)`);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timerId);
+      }
+    }
+
+    async function callGeminiAPI(promptText, onProgress = null) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      const preferredModel = normalizeGeminiModel(localStorage.getItem(GEMINI_MODEL_STORAGE));
+      if (!apiKey) return null;
+
+      const fallbackModel = preferredModel === DEFAULT_GEMINI_MODEL ? FALLBACK_GEMINI_MODEL : DEFAULT_GEMINI_MODEL;
+      const modelsToTry = [preferredModel, fallbackModel];
+      let lastError = null;
+
+      for (const model of modelsToTry) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          if (typeof onProgress === 'function') {
+            onProgress(model, attempt);
+          }
+          try {
+            const response = await fetchWithTimeout(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.35 }
+              })
+            }, 25000);
+
+            if (response.ok) {
+              const data = await response.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (!text.trim()) {
+                throw new Error('La API devolvió una respuesta vacía');
+              }
+              if (model !== preferredModel) {
+                showToast(`Respondido vía respaldo ${model}`);
+              }
+              return text;
+            }
+
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `Error HTTP ${response.status}`;
+            lastError = new Error(errMsg);
+
+            const isTransient = response.status === 408 || response.status === 429 || response.status === 500 || response.status === 503 || response.status === 504 ||
+              /high demand|overloaded|unavailable|timeout|deadline|quota|rate/i.test(errMsg);
+            if (!isTransient) {
+              throw lastError;
+            }
+
+            if (attempt < 2) {
+              await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+            }
+          } catch (err) {
+            lastError = err;
+            const isRetryable = /high demand|overloaded|unavailable|timeout|agotado|503|429|504|500|network|fetch/i.test(err.message || '');
+            if (!isRetryable || attempt === 2) {
+              break;
+            }
+            await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+          }
+        }
+      }
+
+      throw lastError || new Error('No se obtuvo respuesta de Gemini a tiempo');
+    }
+
+    function loadGeminiConfig() {
+      try {
+        const key = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+        let model = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-3.8-flash';
+        if (model.startsWith('gemini-2.') || model.startsWith('gemini-1.')) {
+          model = model.includes('pro') ? 'gemini-3.8-pro' : 'gemini-3.8-flash';
+          localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+        }
+        document.getElementById('gemini-api-key').value = key;
+        document.getElementById('gemini-model').value = model;
+        updateApiStatusBadge(Boolean(key));
+      } catch (e) {}
+    }
+
+    function saveGeminiConfig() {
+      const key = document.getElementById('gemini-api-key').value.trim();
+      const model = document.getElementById('gemini-model').value;
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, key);
+        localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+      } catch (e) {}
+      updateApiStatusBadge(Boolean(key));
+      document.getElementById('gemini-api-panel').classList.add('hidden');
+      showToast(key ? 'API Key de Gemini guardada localmente' : 'Modo híbrido activado (sin API Key)');
+    }
+
+    function clearGeminiConfig() {
+      document.getElementById('gemini-api-key').value = '';
+      try {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+      } catch (e) {}
+      updateApiStatusBadge(false);
+      showToast('API Key eliminada del navegador');
+    }
+
+    function updateApiStatusBadge(hasKey) {
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      if (hasKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'API Gemini Conectada ✓';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Configurar API Gemini (Opcional)';
+      }
+    }
+
+    async function callGeminiAPI(promptText) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      let preferredModel = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-3.8-flash';
+      if (preferredModel.startsWith('gemini-2.') || preferredModel.startsWith('gemini-1.')) {
+        preferredModel = preferredModel.includes('pro') ? 'gemini-3.8-pro' : 'gemini-3.8-flash';
+        localStorage.setItem(GEMINI_MODEL_STORAGE, preferredModel);
+      }
+      if (!apiKey) return null;
+
+      const fallbackModel = preferredModel === 'gemini-3.8-flash' ? 'gemini-3.8-pro' : 'gemini-3.8-flash';
+      const modelsToTry = [preferredModel, fallbackModel];
+      let lastError = null;
+
+      for (const model of modelsToTry) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        // Hasta 2 intentos por modelo ante picos temporales de demanda (503 / 429)
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.35 }
+              })
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sin respuesta de texto del modelo.';
+              if (model !== preferredModel) {
+                showToast(`Alta demanda en ${preferredModel}: respondido vía ${model}`);
+              }
+              return text;
+            }
+
+            const errData = await response.json().catch(() => ({}));
+            const errMsg = errData?.error?.message || `Error HTTP ${response.status}`;
+            lastError = new Error(errMsg);
+
+            const isTransient = response.status === 503 || response.status === 429 || /high demand|overloaded|unavailable/i.test(errMsg);
+            if (!isTransient) {
+              throw lastError;
+            }
+
+            if (attempt < 2) {
+              showToast(`Alta demanda en ${model}, reintentando...`);
+              await new Promise(resolve => setTimeout(resolve, 1200 * attempt));
+            }
+          } catch (err) {
+            lastError = err;
+            if (!/high demand|overloaded|unavailable|503|429/i.test(err.message)) {
+              throw err;
+            }
+          }
+        }
+      }
+
+      throw lastError || new Error('Servidores con alta demanda en este momento');
+    }
+
+    function formatMarkdownSimple(md) {
+      return md
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/^### (.*$)/gim, '<h4 class="text-emerald-400 font-bold mt-3 mb-1 text-xs uppercase">$1</h4>')
+        .replace(/^## (.*$)/gim, '<h3 class="text-emerald-300 font-bold mt-3 mb-1 text-sm">$1</h3>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+        .replace(/^\* (.*$)/gim, '<div class="pl-3 border-l border-slate-700 my-1">• $1</div>')
+        .replace(/^- (.*$)/gim, '<div class="pl-3 border-l border-slate-700 my-1">• $1</div>')
+        .replace(/\n/g, '<br>');
+    }
+
+    let lastParsedAudit = null;
+
+    async function runFundamentalAudit() {
+      const promptText = updatePromptPreview();
+      const ticker = document.getElementById('prompt-ticker').value.trim().toUpperCase() || 'ACTIVO';
+      const type = document.getElementById('prompt-type').value;
+      const role = document.getElementById('prompt-role').value;
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+
+      if (!apiKey) {
+        copyGeneratedPrompt();
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        showToast('Sin API Key: Prompt copiado y Gemini abierto en pestaña nueva');
+        return;
+      }
+
+      const btn = document.getElementById('btn-run-audit');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">Auditando ${ticker}...</span>`;
+
+      try {
+        const reply = await callGeminiAPI(promptText, (model, attempt) => {
+          btn.innerHTML = `<span class="animate-pulse">${model} (intento ${attempt}/2)...</span>`;
+        });
+        const scoreMatch = reply.match(/PUNTAJE TOTAL:\s*\[?(\d+(?:[.,]\d+)?)/i);
+        const score = scoreMatch ? parseFloat(scoreMatch[1].replace(',', '.')) : 7.5;
+
+        let verdict = 'EN OBSERVACIÓN';
+        if (/\[APROBADO/i.test(reply)) verdict = 'APROBADO';
+        else if (/\[DESCARTADO/i.test(reply)) verdict = 'DESCARTADO';
+
+        const verdictLineMatch = reply.match(/\[(APROBADO[^\]]*|EN OBSERVACIÓN[^\]]*|DESCARTADO[^\]]*)\]\s*[—–-]?\s*(.*)/i);
+        const summaryNote = verdictLineMatch && verdictLineMatch[2]
+          ? verdictLineMatch[2].replace(/\*/g, '').trim().slice(0, 140)
+          : `Auditoría IA (${score.toFixed(1)}/10)`;
+
+        lastParsedAudit = {
+          ticker,
+          type,
+          role,
+          score: isNaN(score) ? 7.5 : score,
+          verdict,
+          date: new Date().toISOString().slice(0, 10),
+          notes: summaryNote
+        };
+
+        document.getElementById('audit-parsed-badge').textContent = `${ticker} · ${lastParsedAudit.score.toFixed(1)}/10 · ${verdict}`;
+        document.getElementById('audit-result-content').innerHTML = formatMarkdownSimple(reply);
+        document.getElementById('audit-result-box').classList.remove('hidden');
+        showToast(`Auditoría de ${ticker} completada (${lastParsedAudit.score.toFixed(1)}/10)`);
+      } catch (err) {
+        showToast(`Error API Gemini: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function saveAuditToWatchlist() {
+      if (!lastParsedAudit) return;
+      const existingIdx = watchlistItems.findIndex(w => w.ticker.toUpperCase() === lastParsedAudit.ticker.toUpperCase());
+      if (existingIdx >= 0) {
+        watchlistItems[existingIdx] = { ...lastParsedAudit };
+        showToast(`${lastParsedAudit.ticker} actualizado en tu Watchlist`);
+      } else {
+        watchlistItems.unshift({ ...lastParsedAudit });
+        showToast(`${lastParsedAudit.ticker} agregado a tu Watchlist`);
+      }
+      saveWatchlist();
+      renderWatchlistTable();
+    }
+
+    async function runNewsSweep() {
+      const focus = document.getElementById('news-sweep-focus').value;
+      const todayStr = new Date().toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric' });
+      const sweepPrompt = `Actuá como mi estratega macro y de mercados para un inversor moderado en Argentina (horizonte 1 a 5 años, cartera dividida en: 35% RV Internacional, 20% Renta Fija USD/ONs/Oro GLD, 20% FCI, 10% Earn USD, 10% Acciones AR, 5% Satélite Cripto/Forex).
+Fecha de referencia: ${todayStr}.
+Enfoque solicitado: ${focus}.
+
+Hacé un barrido ejecutivo de novedades y factores fundamentales relevantes (evitando ruido diario irrelevante) organizado en 4 puntos breves:
+1. PANORAMA MACRO Y TASAS: Qué está moviendo el mercado global y local hoy.
+2. IMPACTO POR BLOQUES DE CARTERA: Qué bloques tienen viento de cola y cuáles requieren cautela.
+3. EVENTOS BINARIOS Y CALENDARIO PRÓXIMO: Datos de inflación, reuniones de bancos centrales (Fed/BCRA) o balances críticos a vigilar.
+4. ACCIÓN SUGERIDA PARA LA SEMANA: 1 o 2 recomendaciones concretas de disciplina o rebalanceo.`;
+
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (!apiKey) {
+        try {
+          await navigator.clipboard.writeText(sweepPrompt);
+        } catch (e) {}
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        showToast('Prompt de Barrido Macro copiado y Gemini abierto');
+        return;
+      }
+
+      const btn = document.getElementById('btn-run-sweep');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">Barriendo panorama...</span>`;
+
+      try {
+        const reply = await callGeminiAPI(sweepPrompt, (model, attempt) => {
+          btn.innerHTML = `<span class="animate-pulse">Barrido ${model} (${attempt}/2)...</span>`;
+        });
+        document.getElementById('sweep-timestamp').textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('sweep-result-content').innerHTML = formatMarkdownSimple(reply);
+        document.getElementById('sweep-result-box').classList.remove('hidden');
+        showToast('Barrido macro generado con éxito');
+      } catch (err) {
+        showToast(`Error API Gemini: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    function openPortalRadar() {
+      window.open('https://es.investing.com/economic-calendar/', '_blank', 'noopener,noreferrer');
+      window.open('https://es.investing.com/news/stock-market-news', '_blank', 'noopener,noreferrer');
+      window.open('https://es.tradingview.com/ideas/', '_blank', 'noopener,noreferrer');
+      showToast('Portales de calendario y noticias abiertos');
+    }
+
+    const WATCHLIST_STORAGE_KEY = 'cc_inversiones_watchlist_v2';
+    let watchlistItems = [];
+
+    function getDefaultWatchlist() {
+      const today = new Date().toISOString().slice(0, 10);
+      return [
+        { ticker: 'SPY', type: 'ETF (CEDEAR)', role: 'Core Crecimiento', score: 8.9, verdict: 'APROBADO', date: today, notes: 'Ancla principal diversificada (S&P 500); acumular en retrocesos.' },
+        { ticker: 'MSFT', type: 'CEDEAR / Acción EE. UU.', role: 'Core Crecimiento', score: 8.4, verdict: 'APROBADO', date: today, notes: 'Líder nube/IA; vigilar retorno de CapEx y fechas de balance.' },
+        { ticker: 'BTC/USDT', type: 'Cripto', role: 'Satélite Especulativo', score: 7.6, verdict: 'APROBADO', date: today, notes: 'Operar estrictamente dentro del límite del 3%–5% con stop.' },
+        { ticker: 'ETH/USDT', type: 'Cripto', role: 'Satélite Especulativo', score: 7.0, verdict: 'EN OBSERVACIÓN', date: today, notes: 'Adopción L2/RWAs sólida, pero volatilidad exige confirmación técnica.' }
+      ];
+    }
+
+    function loadWatchlist() {
+      try {
+        const saved = localStorage.getItem(WATCHLIST_STORAGE_KEY);
+        if (saved) {
+          watchlistItems = JSON.parse(saved);
+        } else {
+          watchlistItems = getDefaultWatchlist();
+          saveWatchlist();
+        }
+      } catch (e) {
+        watchlistItems = getDefaultWatchlist();
+      }
+      renderWatchlistTable();
+    }
+
+    function saveWatchlist() {
+      try {
+        localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(watchlistItems));
+      } catch (e) {}
+    }
+
+    function getAuditFreshnessBadge(dateStr) {
+      if (!dateStr) return { text: 'Sin fecha', cls: 'bg-slate-800 text-slate-400', stale: false };
+      const auditDate = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      const diffDays = Math.max(0, Math.floor((now - auditDate) / (1000 * 60 * 60 * 24)));
+      if (diffDays >= 90) {
+        return { text: `Vencida (${diffDays}d) · Re-auditar`, cls: 'bg-rose-500/20 text-rose-300 border border-rose-500/30', stale: true };
+      }
+      if (diffDays >= 30) {
+        return { text: `Revisar (${diffDays}d)`, cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/30', stale: true };
+      }
+      return { text: `Al día (${diffDays}d)`, cls: 'bg-emerald-500/15 text-emerald-300', stale: false };
+    }
+
+    function renderWatchlistTable() {
+      const tbody = document.getElementById('watchlist-tbody');
+      const filterVerdict = document.getElementById('wl-filter-verdict').value;
+      let staleCount = 0;
+
+      const rows = watchlistItems
+        .map((item, originalIdx) => ({ item, originalIdx, freshness: getAuditFreshnessBadge(item.date) }))
+        .filter(({ item, freshness }) => {
+          if (freshness.stale) staleCount++;
+          return filterVerdict === 'ALL' || item.verdict === filterVerdict;
+        });
+
+      const counter = document.getElementById('watchlist-alert-counter');
+      if (staleCount > 0) {
+        counter.textContent = `${watchlistItems.length} activos · ${staleCount} por revisar`;
+        counter.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        counter.textContent = `${watchlistItems.length} activos al día`;
+        counter.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500">No hay activos en esta vista. Usá "+ Nuevo Activo" para agregar uno.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ item, originalIdx, freshness }) => {
+        const scoreColor = item.score >= 7.5 ? 'text-emerald-400' : (item.score >= 6.5 ? 'text-amber-400' : 'text-rose-400');
+        const verdictBadge = item.verdict === 'APROBADO'
+          ? 'bg-emerald-500/20 text-emerald-300'
+          : (item.verdict === 'EN OBSERVACIÓN' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300');
+
+        return `
+          <tr class="hover:bg-slate-900/40 transition">
+            <td class="py-2.5 pr-3 font-mono font-bold text-white">${item.ticker}</td>
+            <td class="py-2.5 px-2 text-slate-300">${item.type}</td>
+            <td class="py-2.5 px-2 text-slate-300">${item.role}</td>
+            <td class="py-2.5 px-2 text-center font-mono font-bold ${scoreColor}">${Number(item.score).toFixed(1)} / 10</td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded text-[11px] font-medium ${verdictBadge}">${item.verdict}</span></td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded text-[11px] font-mono ${freshness.cls}">${freshness.text}</span></td>
+            <td class="py-2.5 px-2 text-slate-400 max-w-xs">${item.notes}</td>
+            <td class="py-2.5 pl-2 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="prepareReaudit(${originalIdx})" class="px-2 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-[11px] font-medium" title="Cargar en formulario IA">IA</button>
+              <button onclick="openWatchlistModal(${originalIdx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]" title="Editar">Editar</button>
+              <button onclick="deleteWatchlistItem(${originalIdx})" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px]" title="Eliminar">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openWatchlistModal(idx = -1) {
+      const box = document.getElementById('watchlist-editor-box');
+      const title = document.getElementById('wl-editor-title');
+      document.getElementById('wl-edit-index').value = idx;
+
+      if (idx >= 0 && watchlistItems[idx]) {
+        const it = watchlistItems[idx];
+        title.textContent = `Editando Activo: ${it.ticker}`;
+        document.getElementById('wl-ticker').value = it.ticker;
+        document.getElementById('wl-type').value = it.type;
+        document.getElementById('wl-role').value = it.role;
+        document.getElementById('wl-score').value = it.score;
+        document.getElementById('wl-verdict').value = it.verdict;
+        document.getElementById('wl-date').value = it.date;
+        document.getElementById('wl-notes').value = it.notes;
+      } else {
+        title.textContent = 'Agregar Nuevo Activo a Watchlist';
+        document.getElementById('wl-ticker').value = '';
+        document.getElementById('wl-type').value = 'CEDEAR / Acción EE. UU.';
+        document.getElementById('wl-role').value = 'Core Crecimiento';
+        document.getElementById('wl-score').value = '8.0';
+        document.getElementById('wl-verdict').value = 'APROBADO';
+        document.getElementById('wl-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('wl-notes').value = '';
+      }
+      box.classList.remove('hidden');
+    }
+
+    function closeWatchlistModal() {
+      document.getElementById('watchlist-editor-box').classList.add('hidden');
+    }
+
+    function saveWatchlistItem(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('wl-edit-index').value, 10);
+      const item = {
+        ticker: document.getElementById('wl-ticker').value.trim().toUpperCase(),
+        type: document.getElementById('wl-type').value.trim(),
+        role: document.getElementById('wl-role').value.trim(),
+        score: parseFloat(document.getElementById('wl-score').value) || 0,
+        verdict: document.getElementById('wl-verdict').value,
+        date: document.getElementById('wl-date').value,
+        notes: document.getElementById('wl-notes').value.trim()
+      };
+
+      if (idx >= 0) {
+        watchlistItems[idx] = item;
+        showToast(`${item.ticker} actualizado en la watchlist`);
+      } else {
+        watchlistItems.unshift(item);
+        showToast(`${item.ticker} agregado a la watchlist`);
+      }
+      saveWatchlist();
+      renderWatchlistTable();
+      closeWatchlistModal();
+    }
+
+    function deleteWatchlistItem(idx) {
+      const removed = watchlistItems.splice(idx, 1);
+      saveWatchlist();
+      renderWatchlistTable();
+      if (removed[0]) showToast(`${removed[0].ticker} eliminado de la watchlist`);
+    }
+
+    function prepareReaudit(idx) {
+      const it = watchlistItems[idx];
+      if (!it) return;
+      document.getElementById('prompt-ticker').value = it.ticker;
+      document.getElementById('prompt-context').value = `Re-auditoría periódica. Evaluación previa (${it.date}): ${it.score}/10 - ${it.notes}`;
+      updatePromptPreview();
+      document.getElementById('prompt-ticker').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`${it.ticker} cargado listo para re-auditar con IA`);
+    }
+
+    function exportWatchlistJSON() {
+      const blob = new Blob([JSON.stringify(watchlistItems, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `watchlist_auditada_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON de Watchlist descargado');
+    }
+
+    function importWatchlistJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            watchlistItems = parsed;
+            saveWatchlist();
+            renderWatchlistTable();
+            showToast(`Watchlist restaurada (${parsed.length} activos)`);
+          } else {
+            showToast('Formato de archivo JSON inválido');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo JSON');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 5. CHECKLIST PRE-TRADE, CALCULADORA 1R Y BITÁCORA CSV
+    // =========================================================================
+    function updateChecklistStatus() {
+      const boxes = document.querySelectorAll('#pretrade-checklist input[type="checkbox"]');
+      const checked = Array.from(boxes).filter(b => b.checked).length;
+      const banner = document.getElementById('checklist-banner');
+      if (checked === boxes.length) {
+        banner.innerHTML = `<strong class="text-emerald-400">✓ LISTA OPERATIVA COMPLETA (5/5):</strong> Apto para ejecutar orden límite.`;
+        banner.className = 'p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-center text-emerald-200';
+      } else {
+        banner.textContent = `Completá los 5 puntos antes de enviar la orden al bróker (${checked}/5).`;
+        banner.className = 'p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-center text-slate-400';
+      }
+    }
+
+    function resetChecklist() {
+      document.querySelectorAll('#pretrade-checklist input[type="checkbox"]').forEach(b => b.checked = false);
+      updateChecklistStatus();
+    }
+
+    function calcPosition1R() {
+      const cap = Math.max(0, parseFloat(document.getElementById('r-capital').value) || 0);
+      const riskPct = Math.max(0, parseFloat(document.getElementById('r-risk-pct').value) || 0);
+      const entry = parseFloat(document.getElementById('r-entry').value) || 0;
+      const stop = parseFloat(document.getElementById('r-stop').value) || 0;
+
+      const riskUsd = cap * (riskPct / 100);
+      const unit1R = Math.abs(entry - stop);
+      const pctDist = entry > 0 ? (unit1R / entry) * 100 : 0;
+      const qty = unit1R > 0 ? (riskUsd / unit1R) : 0;
+
+      const isLong = entry >= stop;
+      const be = isLong ? entry + unit1R : entry - unit1R;
+      const tp1 = isLong ? entry + (unit1R * 2) : entry - (unit1R * 2);
+      const tp2 = isLong ? entry + (unit1R * 2.5) : entry - (unit1R * 2.5);
+
+      document.getElementById('out-risk-usd').textContent = `$${riskUsd.toFixed(2)}`;
+      document.getElementById('out-unit-1r').textContent = `$${unit1R.toFixed(2)} (${pctDist.toFixed(2)}%)`;
+      document.getElementById('out-qty').textContent = `${qty.toFixed(3)} unid.`;
+      document.getElementById('out-be').textContent = `$${Math.max(0, be).toFixed(2)}`;
+      document.getElementById('out-tp1').textContent = `$${Math.max(0, tp1).toFixed(2)}`;
+      document.getElementById('out-tp2').textContent = `$${Math.max(0, tp2).toFixed(2)}`;
+    }
+
+    const STORAGE_KEY = 'cc_inversiones_bitacora_v1';
+    let tradesList = [];
+
+    function loadTrades() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          tradesList = JSON.parse(saved);
+        } else {
+          tradesList = [
+            {
+              id: 'T-001',
+              date: '2026-12-01',
+              asset: 'SPY',
+              block: 'RV Internacional',
+              score: 8.9,
+              setup: 'Pullback EMA50',
+              qty: 5,
+              entry: 585.00,
+              stop: 565.00,
+              p1: 0,
+              trail: 572.00,
+              status: 'ABIERTA'
+            },
+            {
+              id: 'T-002',
+              date: '2026-12-03',
+              asset: 'MSFT',
+              block: 'RV Internacional',
+              score: 8.4,
+              setup: 'Pullback EMA50',
+              qty: 3,
+              entry: 420.00,
+              stop: 395.00,
+              p1: 470.00,
+              trail: 445.00,
+              status: 'PARCIAL TOMADO'
+            }
+          ];
+          saveTrades();
+        }
+      } catch (e) {
+        tradesList = [];
+      }
+      renderTradesTable();
+    }
+
+    function saveTrades() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tradesList));
+      } catch (e) {}
+    }
+
+    function addTradeRow(e) {
+      e.preventDefault();
+      const today = new Date().toISOString().slice(0, 10);
+      const newTrade = {
+        id: document.getElementById('tr-id').value.trim(),
+        date: today,
+        asset: document.getElementById('tr-asset').value.trim().toUpperCase(),
+        block: document.getElementById('tr-block').value,
+        score: parseFloat(document.getElementById('tr-score').value) || 0,
+        setup: document.getElementById('tr-setup').value,
+        qty: parseFloat(document.getElementById('tr-qty').value) || 0,
+        entry: parseFloat(document.getElementById('tr-entry').value) || 0,
+        stop: parseFloat(document.getElementById('tr-stop').value) || 0,
+        p1: parseFloat(document.getElementById('tr-p1').value) || 0,
+        trail: parseFloat(document.getElementById('tr-trail').value) || 0,
+        status: document.getElementById('tr-status').value
+      };
+      tradesList.unshift(newTrade);
+      saveTrades();
+      renderTradesTable();
+      e.target.reset();
+      document.getElementById('tr-score').value = '8.4';
+      showToast(`Operación ${newTrade.id} (${newTrade.asset}) guardada en bitácora`);
+    }
+
+    function deleteTrade(idx) {
+      tradesList.splice(idx, 1);
+      saveTrades();
+      renderTradesTable();
+      showToast('Registro eliminado de la bitácora');
+    }
+
+    function renderTradesTable() {
+      const tbody = document.getElementById('journal-tbody');
+      if (!tradesList.length) {
+        tbody.innerHTML = `<tr><td colspan="13" class="py-6 text-center text-slate-500">No hay operaciones cargadas todavía.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = tradesList.map((t, idx) => {
+        const riskUsd = Math.abs(t.entry - t.stop) * t.qty;
+        const statusColor = t.status === 'ABIERTA'
+          ? 'bg-blue-500/20 text-blue-300'
+          : (t.status === 'PARCIAL TOMADO' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300');
+        return `
+          <tr>
+            <td class="py-2.5 pr-2 font-mono font-semibold text-white">${t.id}</td>
+            <td class="py-2.5 px-2 font-mono text-slate-400">${t.date}</td>
+            <td class="py-2.5 px-2 font-mono font-bold text-emerald-400">${t.asset}</td>
+            <td class="py-2.5 px-2 text-slate-300">${t.block}</td>
+            <td class="py-2.5 px-2 font-mono">${t.score.toFixed(1)}</td>
+            <td class="py-2.5 px-2 text-slate-300">${t.setup}</td>
+            <td class="py-2.5 px-2 text-right font-mono">${t.qty}</td>
+            <td class="py-2.5 px-2 text-right font-mono">$${t.entry.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-rose-300">$${t.stop.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-rose-400">$${riskUsd.toFixed(2)}</td>
+            <td class="py-2.5 px-2 text-right font-mono text-amber-300">${t.trail > 0 ? '$' + t.trail.toFixed(2) : '-'}</td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${statusColor}">${t.status}</span></td>
+            <td class="py-2.5 pl-2 text-right">
+              <button onclick="deleteTrade(${idx})" class="text-slate-500 hover:text-rose-400 transition" title="Eliminar">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportJournalCSV() {
+      const headers = ['ID_Trade', 'Fecha', 'Activo', 'Bloque', 'Puntaje_IA', 'Setup_Tecnico', 'Nominales', 'Precio_Entrada_USD', 'Stop_Inicial_USD', 'Riesgo_1R_USD', 'Parcial_1_USD', 'Stop_Trailing_1W_USD', 'Estado'];
+      const rows = tradesList.map(t => {
+        const riskUsd = (Math.abs(t.entry - t.stop) * t.qty).toFixed(2);
+        return [t.id, t.date, t.asset, t.block, t.score, t.setup, t.qty, t.entry, t.stop, riskUsd, t.p1, t.trail, t.status].join(';');
+      });
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bitacora_inversiones_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Bitácora exportada en formato CSV (separado por ;)');
+    }
+
+    // =========================================================================
+    // 6. HUB MULTIMEDIA, CANALES Y REFERENTES POR TEMÁTICA
+    // =========================================================================
+    const mediaCreators = [
+      { name: 'Plan BTC', cat: 'Cripto', role: 'Ciclos Bitcoin y on-chain', query: 'Plan BTC YouTube' },
+      { name: 'Trading Avizor', cat: 'Cripto', role: 'Lectura técnica y mercado cripto', query: 'Trading Avizor YouTube' },
+      { name: 'Healthy Pockets', cat: 'Cripto', role: 'Ecosistema cripto, DeFi y análisis', query: 'Healthy Pockets YouTube' },
+      { name: 'Neura Media', cat: 'Mercado Argentino', role: 'Coyuntura política y económica local', query: 'Neura Media YouTube' },
+      { name: 'MundoDinero', cat: 'Mercado Argentino', role: 'Inversiones y mercado argentino', query: 'MundoDinero YouTube' },
+      { name: 'Inverarg', cat: 'Mercado Argentino', role: 'CEDEARs, bolsa argentina y educación', query: 'Inverarg YouTube' },
+      { name: 'Clave Bursátil', cat: 'Mercado Argentino', role: 'Análisis de mercado BYMA y macro', query: 'Clave Bursatil YouTube' },
+      { name: 'Patricio Piaggio - Inversiones E Impuestos', cat: 'Mercado Argentino', role: 'Estrategia local y marco impositivo', query: 'Patricio Piaggio Inversiones E Impuestos YouTube' },
+      { name: 'Plan M - Maxi Montenegro', cat: 'Mercado Argentino', role: 'Macroeconomía, dólar e inflación', query: 'Plan M Maxi Montenegro YouTube' },
+      { name: 'Iván Carrino', cat: 'Mercado Argentino', role: 'Economía argentina y coyuntura', query: 'Ivan Carrino YouTube' },
+      { name: 'XTB Latam', cat: 'Macro y Noticias', role: 'Apertura de mercados y fundamentales', query: 'XTB Latam YouTube' },
+      { name: 'VisualPolitik', cat: 'Macro y Noticias', role: 'Geopolítica y economía global', query: 'VisualPolitik YouTube' },
+      { name: 'Yuri Rabassa', cat: 'Forex', role: 'Divisas, gestión de riesgo y macro FX', query: 'Yuri Rabassa Forex YouTube' },
+      { name: 'Trading FX', cat: 'Forex', role: 'Operativa y estructura de pares FX', query: 'Trading FX YouTube' },
+      { name: 'Libertex LATAM', cat: 'Internacional', role: 'Índices globales, commodities y técnico', query: 'Libertex LATAM YouTube' },
+      { name: 'Pablo Gil Trader', cat: 'Internacional', role: 'Macro global, Wall Street y análisis técnico', query: 'Pablo Gil Trader YouTube' },
+      { name: 'Emprender Simple', cat: 'FCI', role: 'Fondos Comunes de Inversión y finanzas', query: 'Emprender Simple FCI YouTube' }
+    ];
+
+    const mediaCategories = ['Todos', 'Cripto', 'Mercado Argentino', 'Macro y Noticias', 'Forex', 'Internacional', 'FCI'];
+
+    function renderMediaHub(selectedCat = 'Todos') {
+      const pills = document.getElementById('media-filter-pills');
+      pills.innerHTML = mediaCategories.map(cat => `
+        <button onclick="renderMediaHub('${cat}')" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+          cat === selectedCat
+            ? 'bg-emerald-600 text-white border-emerald-500'
+            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+        }">
+          ${cat}
+        </button>
+      `).join('');
+
+      const filtered = selectedCat === 'Todos'
+        ? mediaCreators
+        : mediaCreators.filter(m => m.cat === selectedCat);
+
+      const grid = document.getElementById('media-creators-grid');
+      grid.innerHTML = filtered.map(m => {
+        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(m.query)}`;
+        const xUrl = `https://x.com/search?q=${encodeURIComponent(m.name)}&src=typed_query`;
+        return `
+          <div class="bg-terminal-card border border-terminal-border hover:border-slate-700 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-emerald-400">${m.cat}</span>
+              </div>
+              <h4 class="font-semibold text-sm text-white mt-2">${m.name}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">${m.role}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80 text-xs">
+              <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 px-2.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-medium text-center transition">
+                YouTube ↗
+              </a>
+              <a href="${xUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">
+                X ↗
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function searchExternal(platform) {
+      const q = document.getElementById('social-query').value.trim();
+      if (!q) return;
+      const url = platform === 'youtube'
+        ? `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`
+        : `https://x.com/search?q=${encodeURIComponent(q)}&src=typed_query`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPortfolioTable();
+      calcArbitrage();
+      renderTvButtons();
+      loadGeminiConfig();
+      loadWatchlist();
+      renderCriteriaTabs('intl');
+      updatePromptPreview();
+      calcPosition1R();
+      loadTrades();
+      renderMediaHub('Todos');
+    });
+  </script>
+</body>
+</html>
